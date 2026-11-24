@@ -11,7 +11,9 @@ import { wipeLocalData } from '../../utils/wipeLocalData';
 import { useRevenueCat } from '../../hooks/useRevenueCat';
 import { authStore } from '../../zustand/auth-store';
 import actions from '../../zustand/auth-store/actions';
-import { t, LANGUAGE } from '../../i18n';
+import { t, LANGUAGE, LANGUAGE_CHOICE, DEVICE_LANGUAGE, setAppLanguage, type AppLanguage } from '../../i18n';
+
+const LANGUAGE_NAMES: Record<AppLanguage, string> = { en: 'English', pt: 'Português' };
 
 const SUPPORT_EMAIL = 'luciano@getclevernote.app';
 const PRIVACY_URL = 'https://everly.koffeecode.com/privacy';
@@ -84,6 +86,19 @@ export default function SettingsScreen() {
     }
   };
 
+  const handleLanguage = () => {
+    const mark = (choice: AppLanguage | null) => (choice === LANGUAGE_CHOICE ? ' ✓' : '');
+    Alert.alert(t('settings.languageTitle'), t('settings.languageMessage'), [
+      { text: `English${mark('en')}`, onPress: () => setAppLanguage('en') },
+      { text: `Português${mark('pt')}`, onPress: () => setAppLanguage('pt') },
+      {
+        text: `${t('settings.languageDevice', { language: LANGUAGE_NAMES[DEVICE_LANGUAGE] })}${mark(null)}`,
+        onPress: () => setAppLanguage(null),
+      },
+      { text: t('settings.cancel'), style: 'cancel' },
+    ]);
+  };
+
   const handleDeleteAccount = () => {
     Alert.alert(
       t("settings.deleteAccountTitle"),
@@ -142,13 +157,12 @@ export default function SettingsScreen() {
         <View className="bg-backgroundSecondary rounded-3xl p-6 mb-6" style={CARD_SHADOW}>
           <SettingItem icon={CreditCard} label={t("settings.purchases")} onPress={openCustomerCenter} />
           <SettingItem icon={Bell} label={t("settings.notifications")} onPress={() => Linking.openSettings()} />
-          {/* iOS per-app language (Settings > Everly > Language): the app declares en + pt
-              in app.json "locales", and i18n reads it at launch; iOS relaunches the app on change. */}
+          {/* In-app language: saved by setAppLanguage, which reloads the app in it. */}
           <SettingItem
             icon={Globe}
             label={t("settings.language")}
-            value={LANGUAGE === 'pt' ? 'Português' : 'English'}
-            onPress={() => Linking.openSettings()}
+            value={LANGUAGE_NAMES[LANGUAGE]}
+            onPress={handleLanguage}
           />
           <SettingItem icon={HelpCircle} label={t("settings.help")} onPress={handleHelp} />
           <SettingItem icon={Shield} label={t("settings.privacyPolicy")} onPress={() => Linking.openURL(PRIVACY_URL)} />

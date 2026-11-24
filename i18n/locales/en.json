@@ -1218,7 +1218,10 @@
     "noMailApp": "No mail app",
     "reachUs": "Reach us at {{email}}.",
     "appVersion": "Everly v{{version}}",
-    "language": "Language"
+    "language": "Language",
+    "languageTitle": "Language",
+    "languageMessage": "Everly restarts in the language you pick.",
+    "languageDevice": "Device language ({{language}})"
   },
   "welcome": {
     "title": "Your whole wedding, planned.",

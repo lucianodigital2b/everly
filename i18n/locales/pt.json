@@ -1220,7 +1220,10 @@
     "noMailApp": "Nenhum aplicativo de e-mail",
     "reachUs": "Fale conosco pelo {{email}}.",
     "appVersion": "Everly v{{version}}",
-    "language": "Idioma"
+    "language": "Idioma",
+    "languageTitle": "Idioma",
+    "languageMessage": "O Everly reinicia no idioma escolhido.",
+    "languageDevice": "Idioma do aparelho ({{language}})"
   },
   "welcome": {
     "title": "Todo o seu casamento, planejado.",

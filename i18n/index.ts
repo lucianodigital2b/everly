@@ -49,7 +49,31 @@ function deviceLanguage(): AppLanguage {
   return deviceLocaleTag().toLowerCase().startsWith('pt') ? 'pt' : 'en';
 }
 
-export const LANGUAGE: AppLanguage = deviceLanguage();
+// The language picked in Settings, kept in a small file. It has to be read
+// synchronously: i18n is initialised at import and several modules build copy at
+// load time from LANGUAGE, so an async store (AsyncStorage) would answer too late.
+const LANGUAGE_FILE = 'app-language.txt';
+
+function languageFile() {
+  const { File, Paths } = require('expo-file-system');
+  return new File(Paths.document, LANGUAGE_FILE);
+}
+
+function storedLanguage(): AppLanguage | null {
+  try {
+    const file = languageFile();
+    if (!file.exists) return null;
+    const value = String(file.textSync()).trim();
+    return value === 'en' || value === 'pt' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export const DEVICE_LANGUAGE: AppLanguage = deviceLanguage();
+/** What the user picked in Settings; null = follow the device. */
+export const LANGUAGE_CHOICE: AppLanguage | null = storedLanguage();
+export const LANGUAGE: AppLanguage = LANGUAGE_CHOICE ?? DEVICE_LANGUAGE;
 /** BCP 47 tag for dates and numbers (toLocaleDateString, Intl). */
 export const LOCALE_TAG = LANGUAGE === 'pt' ? 'pt-BR' : 'en-US';
 
@@ -67,4 +91,33 @@ i18n.use(initReactI18next).init({
 });
 
 export const t = i18n.t.bind(i18n);
+
+/**
+ * Saves the language picked in Settings (null = follow the device) and reloads
+ * the JS bundle so every screen, and the copy built at module load, comes back
+ * in it. Swapping i18n.language alone would leave those modules in the old one.
+ */
+export async function setAppLanguage(choice: AppLanguage | null): Promise<void> {
+  const file = languageFile();
+  if (choice) {
+    if (!file.exists) file.create();
+    file.write(choice);
+  } else if (file.exists) {
+    file.delete();
+  }
+
+  if ((choice ?? DEVICE_LANGUAGE) === LANGUAGE) return;
+
+  const { DevSettings } = require('react-native');
+  if (__DEV__) {
+    DevSettings.reload();
+    return;
+  }
+  try {
+    const Updates = require('expo-updates');
+    await Updates.reloadAsync();
+  } catch {
+    DevSettings.reload();
+  }
+}
 export default i18n;
