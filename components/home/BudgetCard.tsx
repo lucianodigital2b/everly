@@ -5,7 +5,13 @@ import { Lock } from 'lucide-react-native';
 import { SectionHeading } from './SectionHeading';
 import { PressableScale } from './PressableScale';
 import { StackedBar } from './StackedBar';
-import { useBudgetStore, budgetSummary, formatUsd, compactUsd } from '../../zustand/budget';
+import {
+  useBudgetStore,
+  budgetSummary,
+  formatUsd,
+  compactUsd,
+  monthlySchedule,
+} from '../../zustand/budget';
 import { usePremium } from '../../hooks/usePremium';
 import { colors } from '../../constants/colors';
 import { cardSurface } from '../../constants/cardSurface';
@@ -38,6 +44,7 @@ export function BudgetCard() {
     () => budgetSummary({ total, categories, expenses }),
     [total, categories, expenses],
   );
+  const thisMonth = useMemo(() => monthlySchedule(expenses, 1)[0], [expenses]);
 
   const isPremium = premium === true;
   const handlePress = () => router.push('/budget');
@@ -173,6 +180,18 @@ export function BudgetCard() {
             </>
           )}
         </View>
+
+        {thisMonth.count > 0 ? (
+          <View style={styles.monthRow}>
+            <Text style={styles.monthLabel}>{t('budgetCard.thisMonth')}</Text>
+            <Text style={styles.monthValue}>
+              {t('budgetCard.thisMonthValue', {
+                amount: formatUsd(thisMonth.total),
+                count: thisMonth.count,
+              })}
+            </Text>
+          </View>
+        ) : null}
       </PressableScale>
     </View>
   );
@@ -180,6 +199,25 @@ export function BudgetCard() {
 
 const styles = StyleSheet.create({
   section: { gap: 12 },
+  monthRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  monthLabel: {
+    fontFamily: typography.fonts.medium,
+    fontSize: typography.sizes.caption,
+    color: colors.textSecondary,
+  },
+  monthValue: {
+    fontFamily: typography.fonts.semibold,
+    fontSize: typography.sizes.caption,
+    color: colors.textPrimary,
+  },
   card: {
     ...cardSurface,
     padding: 20,

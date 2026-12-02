@@ -60,6 +60,15 @@
       "typeSubtitle": "Escolha o mais parecido.",
       "worryTitle": "O que mais te preocupa?",
       "worrySubtitle": "A gente começa por isso.",
+      "dreamTitle": "O Dia Seguinte",
+      "dreamNow": "agora",
+      "dreamEverlyMessage": "248 fotos dos seus convidados estão prontas 📸",
+      "dreamMomSender": "Mãe",
+      "dreamMomMessage": "Ainda tô chorando. Foi tudo perfeito 😭",
+      "dreamInstagramMessage": "O post do seu casamento acabou de bater 1.284 curtidas!",
+      "dreamFriendSender": "Carol",
+      "dreamFriendMessage": "Melhor casamento que eu já fui na vida 🥂",
+      "dreamCaption": "Imagina acordar assim no dia seguinte ao casamento.",
       "noDateYet": "Ainda não definimos a data",
       "approxDateHint": "Mais ou menos quando?",
       "roles": {
@@ -1069,7 +1078,16 @@
     "categoryPaidInFull": "{{category}} · Pago integralmente",
     "title": "Orçamento",
     "tabBudget": "Orçamento",
-    "tabPayments": "Pagamentos"
+    "tabPayments": "Pagamentos",
+    "expenseAmounts": "{{estimated}} · {{paid}} pagos",
+    "installmentsPaid": "{{paid}}/{{count}} parcelas",
+    "installmentDueText": "Parcela {{index}}/{{count}} · {{dueText}}",
+    "installmentRemaining": "Faltam {{amount}} no total",
+    "payInstallment": "Pagar parcela",
+    "thisMonthLabel": "A pagar em {{month}}",
+    "thisMonthCount_one": "{{count}} pagamento",
+    "thisMonthCount_other": "{{count}} pagamentos",
+    "thisMonthNone": "Nada vence este mês"
   },
   "expenseEdit": {
     "title": "Orçamento",
@@ -1089,7 +1107,16 @@
     "dueDate": "Data de vencimento",
     "setDueDate": "Definir data de vencimento",
     "save": "Salvar",
-    "removeExpense": "Remover despesa"
+    "removeExpense": "Remover despesa",
+    "splitTitle": "Pagamento parcelado",
+    "splitSubtitle": "Divida em parcelas mensais e marque cada uma quando pagar.",
+    "installmentCount": "Parcelas",
+    "firstInstallment": "1ª parcela",
+    "pickDate": "Escolher data",
+    "installmentSummary": "{{count}}x de {{amount}} · {{paid}} pagas",
+    "installmentRow": "{{index}}/{{count}} · {{date}}",
+    "installmentHint": "Toque numa parcela para marcar como paga. A gente avisa um dia antes de cada vencimento.",
+    "splitMissing": "Preencha o custo, o número de parcelas (2 ou mais) e a data da 1ª parcela."
   },
   "home": {
     "footer": "Que seja um dia lindo."
@@ -1175,7 +1202,10 @@
     "legendPending": "{{percent}}% a pagar",
     "legendFree": "{{percent}}% livre",
     "overLegend": "{{amount}} acima do teto",
-    "unlockLegend": "Assine para ver a divisão do orçamento"
+    "unlockLegend": "Assine para ver a divisão do orçamento",
+    "thisMonth": "Este mês",
+    "thisMonthValue_one": "{{amount}} em {{count}} pagamento",
+    "thisMonthValue_other": "{{amount}} em {{count}} pagamentos"
   },
   "albums": {
     "noDate": "-",
@@ -1185,12 +1215,18 @@
       "evening": "noite,"
     },
     "noPhotos": "Nenhuma foto nesta galeria",
-    "startFirstGallery": "Comece sua primeira galeria abaixo.",
+    "startFirstGallery": "Seu álbum do casamento já vem pronto.",
     "youHaveEvents_one": "Você tem {{count}} evento.",
     "youHaveEvents_other": "Você tem {{count}} eventos.",
-    "noEventsTitle": "Nenhum evento ainda",
-    "noEventsSubtitle": "Crie sua primeira galeria e comece a guardar os momentos de todos.",
-    "createEvent": "Criar evento",
+    "weddingAlbum": {
+      "preparing": "Preparando o álbum do casamento...",
+      "failedTitle": "Não deu pra preparar o álbum",
+      "failedSubtitle": "Confira a internet e tente de novo. O álbum já vem com os nomes e a data do casamento.",
+      "failedAction": "Tentar de novo",
+      "deletedTitle": "O álbum do casamento foi apagado",
+      "deletedSubtitle": "Ele volta com os nomes e a data do casamento, vazio, pronto pros convidados.",
+      "deletedAction": "Recriar o álbum"
+    },
     "active": "Ativos",
     "memories": "Memórias",
     "greetingFirst": {
@@ -1568,5 +1604,10 @@
   "groupPicker": {
     "title": "Escolher grupo",
     "newGroup": "Novo grupo"
+  },
+  "paymentReminder": {
+    "title": "Amanhã vence: {{label}}",
+    "titleInstallment": "Amanhã vence a parcela {{index}}/{{count}}: {{label}}",
+    "body": "{{amount}}. Abra o Everly e marque como paga quando pagar."
   }
 }

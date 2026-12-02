@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -6,6 +6,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
@@ -17,7 +18,15 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { BackButton } from '../components/BackButton';
 import { colors } from '../constants/colors';
 import { typography } from '../constants/typography';
-import { useBudgetStore } from '../zustand/budget';
+import {
+  MAX_INSTALLMENTS,
+  buildInstallments,
+  formatUsd,
+  useBudgetStore,
+  type Installment,
+} from '../zustand/budget';
+import { askPaymentReminderPermission } from '../services/paymentReminders';
+
 import { t, LOCALE_TAG } from '../i18n';
 import { PremiumOnly } from '../components/paywall/PremiumOnly';
 
@@ -73,7 +82,21 @@ function ExpenseEditScreen() {
   );
   const [paid, setPaid] = useState(existing ? String(existing.paid) : '');
   const [dueDate, setDueDate] = useState<string | null>(existing?.dueDate ?? null);
-  const [showDatePicker, setShowDatePicker] = useState(false);
+  // Which date the picker is editing: the single due date or the first installment.
+  const [pickerTarget, setPickerTarget] = useState<'due' | 'first' | null>(null);
+
+  // Split into monthly installments.
+  const [split, setSplit] = useState(!!existing?.installments?.length);
+  const [installmentCount, setInstallmentCount] = useState(
+    existing?.installments?.length ? String(existing.installments.length) : '',
+  );
+  const [firstDue, setFirstDue] = useState<string | null>(
+    existing?.installments?.[0]?.dueDate ?? existing?.dueDate ?? null,
+  );
+  // Paid flags and ids by position, so regenerating keeps what was paid.
+  const [previousInstallments, setPreviousInstallments] = useState<Installment[]>(
+    existing?.installments ?? [],
+  );
 
   useEffect(() => {
     if (existing) {
@@ -82,6 +105,12 @@ function ExpenseEditScreen() {
       setEstimated(String(existing.estimated));
       setPaid(String(existing.paid));
       setDueDate(existing.dueDate ?? null);
+      setSplit(!!existing.installments?.length);
+      setInstallmentCount(
+        existing.installments?.length ? String(existing.installments.length) : '',
+      );
+      setFirstDue(existing.installments?.[0]?.dueDate ?? existing.dueDate ?? null);
+      setPreviousInstallments(existing.installments ?? []);
     } else {
       setLabel(labelParam ?? '');
       setCategoryId(
@@ -92,10 +121,35 @@ function ExpenseEditScreen() {
       setEstimated('');
       setPaid('');
       setDueDate(null);
+      setSplit(false);
+      setInstallmentCount('');
+      setFirstDue(null);
+      setPreviousInstallments([]);
     }
   }, [existing, preselectedCategoryId, categories, labelParam]);
 
   const linkedTaskId = existing?.taskId ?? taskIdParam ?? null;
+
+  const parsedCount = Math.min(MAX_INSTALLMENTS, Math.floor(Number(installmentCount) || 0));
+  const parsedEstimatedValue = Math.max(0, Number(estimated) || 0);
+  const installments = useMemo(
+    () =>
+      split && parsedCount >= 2 && firstDue && parsedEstimatedValue > 0
+        ? buildInstallments(parsedEstimatedValue, parsedCount, firstDue, previousInstallments)
+        : null,
+    [split, parsedCount, firstDue, parsedEstimatedValue, previousInstallments],
+  );
+  const paidInstallments = installments?.filter((i) => i.paid).length ?? 0;
+  const splitIncomplete = split && !installments;
+
+  const toggleInstallment = (index: number) => {
+    if (!installments) return;
+    const next = installments.map((inst, i) =>
+      i === index ? { ...inst, paid: !inst.paid } : inst,
+    );
+    setPreviousInstallments(next);
+    void Haptics.selectionAsync();
+  };
 
   const handleSave = () => {
     const trimmedLabel = label.trim();
@@ -103,13 +157,26 @@ function ExpenseEditScreen() {
 
     const parsedEstimated = Math.max(0, Number(estimated) || 0);
     const parsedPaid = Math.max(0, Number(paid) || 0);
-    const common = {
-      label: trimmedLabel,
-      categoryId,
-      estimated: parsedEstimated,
-      paid: parsedPaid,
-      dueDate,
-    };
+    // Split: the installments decide paid and dueDate (normalizeExpense). Turning
+    // the split off keeps what was paid so far and the next due date, because the
+    // hidden paid/due fields were loaded with those synced values.
+    const common = installments
+      ? {
+          label: trimmedLabel,
+          categoryId,
+          estimated: parsedEstimated,
+          paid: 0,
+          dueDate: null,
+          installments,
+        }
+      : {
+          label: trimmedLabel,
+          categoryId,
+          estimated: parsedEstimated,
+          paid: parsedPaid,
+          dueDate,
+          installments: null,
+        };
 
     if (id) {
       updateExpense(id, common);
@@ -121,6 +188,9 @@ function ExpenseEditScreen() {
     }
 
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    // Ask for notifications in context: they just gave us a date to remind them of.
+    const hasDate = installments ? installments.some((i) => !i.paid) : !!common.dueDate;
+    if (hasDate) void askPaymentReminderPermission();
     router.back();
   };
 
@@ -146,7 +216,7 @@ function ExpenseEditScreen() {
     setPaid(parsedEstimated > 0 ? String(parsedEstimated) : '');
   };
 
-  const canSave = label.trim().length > 0;
+  const canSave = label.trim().length > 0 && !splitIncomplete;
 
   return (
     <KeyboardAvoidingView
@@ -220,44 +290,126 @@ function ExpenseEditScreen() {
             />
           </View>
 
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>{t('expenseEdit.amountPaid')}</Text>
-            <TextInput
-              style={styles.input}
-              value={paid}
-              onChangeText={setPaid}
-              placeholder="$0"
-              placeholderTextColor={colors.textTertiary}
-              keyboardType="number-pad"
+          <View style={[styles.switchRow, styles.card]}>
+            <View style={styles.switchInfo}>
+              <Text style={styles.switchTitle}>{t('expenseEdit.splitTitle')}</Text>
+              <Text style={styles.switchSubtitle}>{t('expenseEdit.splitSubtitle')}</Text>
+            </View>
+            <Switch
+              value={split}
+              onValueChange={(value) => {
+                setSplit(value);
+                if (value && !firstDue) setFirstDue(dueDate);
+              }}
+              trackColor={{ false: colors.surface2, true: colors.accentDeep }}
+              thumbColor={colors.ivory}
             />
-            <Pressable style={styles.quickPaidButton} onPress={handlePaidInFull}>
-              <Text style={styles.quickPaidText}>{t('expenseEdit.markAsPaidInFull')}</Text>
-            </Pressable>
           </View>
 
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>{t('expenseEdit.dueDate')}</Text>
-            <Pressable
-              style={styles.dueDateRow}
-              onPress={() => setShowDatePicker(true)}
-            >
-              <Text style={dueDate ? styles.dueDateText : styles.dueDatePlaceholder}>
-                {dueDate ? formatDue(dueDate) : t('expenseEdit.setDueDate')}
-              </Text>
-              {dueDate ? (
-                <Pressable
-                  style={styles.clearDateButton}
-                  hitSlop={8}
-                  onPress={(event) => {
-                    event.stopPropagation?.();
-                    setDueDate(null);
-                  }}
-                >
-                  <Text style={styles.clearDateButtonText}>✕</Text>
-                </Pressable>
-              ) : null}
-            </Pressable>
-          </View>
+          {split ? (
+            <>
+              <View style={styles.splitRow}>
+                <View style={[styles.fieldGroup, styles.splitCountField]}>
+                  <Text style={styles.fieldLabel}>{t('expenseEdit.installmentCount')}</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={installmentCount}
+                    onChangeText={(text) => setInstallmentCount(text.replace(/[^0-9]/g, ''))}
+                    placeholder="10"
+                    placeholderTextColor={colors.textTertiary}
+                    keyboardType="number-pad"
+                    maxLength={2}
+                  />
+                </View>
+                <View style={[styles.fieldGroup, styles.splitDateField]}>
+                  <Text style={styles.fieldLabel}>{t('expenseEdit.firstInstallment')}</Text>
+                  <Pressable style={styles.dueDateRow} onPress={() => setPickerTarget('first')}>
+                    <Text style={firstDue ? styles.dueDateText : styles.dueDatePlaceholder}>
+                      {firstDue ? formatDue(firstDue) : t('expenseEdit.pickDate')}
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
+
+              {installments ? (
+                <View style={styles.installmentList}>
+                  <Text style={styles.installmentSummary}>
+                    {t('expenseEdit.installmentSummary', {
+                      count: installments.length,
+                      amount: formatUsd(installments[installments.length - 1].amount),
+                      paid: paidInstallments,
+                    })}
+                  </Text>
+                  {installments.map((inst, index) => (
+                    <Pressable
+                      key={inst.id}
+                      style={styles.installmentRow}
+                      onPress={() => toggleInstallment(index)}
+                      hitSlop={4}
+                    >
+                      <View style={[styles.checkCircle, inst.paid && styles.checkCircleOn]}>
+                        {inst.paid ? <Text style={styles.checkMark}>✓</Text> : null}
+                      </View>
+                      <Text style={[styles.installmentLabel, inst.paid && styles.installmentPaidText]}>
+                        {t('expenseEdit.installmentRow', {
+                          index: index + 1,
+                          count: installments.length,
+                          date: formatDue(inst.dueDate),
+                        })}
+                      </Text>
+                      <Text style={[styles.installmentAmount, inst.paid && styles.installmentPaidText]}>
+                        {formatUsd(inst.amount)}
+                      </Text>
+                    </Pressable>
+                  ))}
+                  <Text style={styles.installmentHint}>{t('expenseEdit.installmentHint')}</Text>
+                </View>
+              ) : (
+                <Text style={styles.installmentHint}>{t('expenseEdit.splitMissing')}</Text>
+              )}
+            </>
+          ) : (
+            <>
+            <View style={styles.fieldGroup}>
+              <Text style={styles.fieldLabel}>{t('expenseEdit.amountPaid')}</Text>
+              <TextInput
+                style={styles.input}
+                value={paid}
+                onChangeText={setPaid}
+                placeholder="$0"
+                placeholderTextColor={colors.textTertiary}
+                keyboardType="number-pad"
+              />
+              <Pressable style={styles.quickPaidButton} onPress={handlePaidInFull}>
+                <Text style={styles.quickPaidText}>{t('expenseEdit.markAsPaidInFull')}</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.fieldLabel}>{t('expenseEdit.dueDate')}</Text>
+              <Pressable
+                style={styles.dueDateRow}
+                onPress={() => setPickerTarget('due')}
+              >
+                <Text style={dueDate ? styles.dueDateText : styles.dueDatePlaceholder}>
+                  {dueDate ? formatDue(dueDate) : t('expenseEdit.setDueDate')}
+                </Text>
+                {dueDate ? (
+                  <Pressable
+                    style={styles.clearDateButton}
+                    hitSlop={8}
+                    onPress={(event) => {
+                      event.stopPropagation?.();
+                      setDueDate(null);
+                    }}
+                  >
+                    <Text style={styles.clearDateButtonText}>✕</Text>
+                  </Pressable>
+                ) : null}
+              </Pressable>
+            </View>
+            </>
+          )}
 
           <Pressable
             style={[styles.primaryButton, !canSave && styles.primaryButtonDisabled]}
@@ -275,14 +427,18 @@ function ExpenseEditScreen() {
         </ScrollView>
 
         <DateTimePickerModal
-          isVisible={showDatePicker}
+          isVisible={pickerTarget !== null}
           mode="date"
-          date={dueDate ? parseISODate(dueDate) : new Date()}
+          date={(() => {
+            const current = pickerTarget === 'first' ? firstDue : dueDate;
+            return current ? parseISODate(current) : new Date();
+          })()}
           onConfirm={(date) => {
-            setDueDate(toISODate(date));
-            setShowDatePicker(false);
+            if (pickerTarget === 'first') setFirstDue(toISODate(date));
+            else setDueDate(toISODate(date));
+            setPickerTarget(null);
           }}
-          onCancel={() => setShowDatePicker(false)}
+          onCancel={() => setPickerTarget(null)}
         />
       </View>
     </KeyboardAvoidingView>
@@ -447,6 +603,104 @@ const styles = StyleSheet.create({
     fontFamily: typography.fonts.bold,
     fontSize: typography.sizes.button,
     color: colors.textPrimary,
+  },
+  card: {
+    backgroundColor: colors.backgroundSecondary,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  switchInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  switchTitle: {
+    fontFamily: typography.fonts.semibold,
+    fontSize: typography.sizes.body,
+    color: colors.textPrimary,
+  },
+  switchSubtitle: {
+    fontFamily: typography.fonts.regular,
+    fontSize: typography.sizes.caption,
+    color: colors.textSecondary,
+  },
+  splitRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  splitCountField: {
+    width: 110,
+  },
+  splitDateField: {
+    flex: 1,
+  },
+  installmentList: {
+    backgroundColor: colors.backgroundSecondary,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  installmentSummary: {
+    fontFamily: typography.fonts.semibold,
+    fontSize: typography.sizes.caption,
+    color: colors.textSecondary,
+    paddingVertical: 8,
+  },
+  installmentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  checkCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: colors.textTertiary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkCircleOn: {
+    backgroundColor: colors.success,
+    borderColor: colors.success,
+  },
+  checkMark: {
+    fontFamily: typography.fonts.bold,
+    fontSize: 13,
+    color: colors.white,
+  },
+  installmentLabel: {
+    flex: 1,
+    fontFamily: typography.fonts.regular,
+    fontSize: typography.sizes.body,
+    color: colors.textPrimary,
+  },
+  installmentAmount: {
+    fontFamily: typography.fonts.semibold,
+    fontSize: typography.sizes.body,
+    color: colors.textPrimary,
+  },
+  installmentPaidText: {
+    color: colors.textTertiary,
+    textDecorationLine: 'line-through',
+  },
+  installmentHint: {
+    fontFamily: typography.fonts.regular,
+    fontSize: typography.sizes.caption,
+    color: colors.textSecondary,
+    paddingVertical: 8,
   },
   removeButton: {
     alignItems: 'center',

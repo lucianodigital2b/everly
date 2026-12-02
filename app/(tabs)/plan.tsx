@@ -81,6 +81,7 @@ import type { Vibe } from '../../zustand/planner';
 import { presentPaywallIfNotSubscribed } from '../../services/paywall';
 import { revenueCat } from '../../services/revenuecat';
 import { SourceLogo } from '../../components/SourceLogo';
+import { DreamNotifications } from '../../components/DreamNotifications';
 import { usePostHog } from 'posthog-react-native';
 
 // "How did you hear about Everly?" (ob_source in PostHog and RevenueCat).
@@ -135,6 +136,7 @@ const WIZARD_STEPS = [
   'budget',
   'booked',
   'worry',
+  'dream',
   'source',
 ] as const;
 type WizardStep = typeof WIZARD_STEPS[number];
@@ -841,6 +843,8 @@ function SetupWizard() {
             </View>
           </View>
         )}
+
+        {stepId === 'dream' && <DreamNotifications />}
 
         {stepId === 'source' && (
           <View style={styles.setup}>

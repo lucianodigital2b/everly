@@ -31,6 +31,9 @@ import {
   BUDGET_ITEM_SUGGESTIONS,
   budgetSummary,
   formatUsd,
+  monthlySchedule,
+  nextInstallment,
+  nextPaymentAmount,
   useBudgetStore,
   type Expense,
 } from '../zustand/budget';
@@ -41,6 +44,16 @@ import { DonutChart } from '../components/budget/DonutChart';
 import { PressableScale } from '../components/home/PressableScale';
 
 const MONTH_FORMATTER = new Intl.DateTimeFormat(LOCALE_TAG, { month: 'short' });
+const MONTH_LONG_FORMATTER = new Intl.DateTimeFormat(LOCALE_TAG, { month: 'long' });
+const MONTH_YEAR_FORMATTER = new Intl.DateTimeFormat(LOCALE_TAG, { month: 'short', year: 'numeric' });
+
+/** "dezembro" for the current month, "jan 2027" style when the year differs. */
+function formatMonthKey(key: string, currentYear: number, long = false): string {
+  const [y, m] = key.split('-').map(Number);
+  const date = new Date(y, m - 1, 1);
+  if (y !== currentYear) return MONTH_YEAR_FORMATTER.format(date);
+  return (long ? MONTH_LONG_FORMATTER : MONTH_FORMATTER).format(date);
+}
 
 const TIGHT_COLOR = '#D9A35B';
 
@@ -96,7 +109,7 @@ function BudgetScreen() {
   );
 
   const budgetState = useBudgetStore();
-  const { total, categories, expenses, setTotal, markPaid } = budgetState;
+  const { total, categories, expenses, setTotal, payNext } = budgetState;
 
   const [editingTotal, setEditingTotal] = useState(false);
   const [totalDraft, setTotalDraft] = useState('');
@@ -129,7 +142,7 @@ function BudgetScreen() {
     }
 
     return {
-      text: `${formatUsd(total - summary.estimated)} left to plan`,
+      text: t('budget.leftToPlan', { amount: formatUsd(total - summary.estimated) }),
       color: colors.success,
     };
   }, [summary.estimated, total]);
@@ -183,6 +196,11 @@ function BudgetScreen() {
     () => expenses.filter((e) => e.paid >= e.estimated),
     [expenses],
   );
+  const schedule = useMemo(() => monthlySchedule(expenses, 6), [expenses]);
+  const thisMonth = schedule[0];
+  const nextMonths = schedule.slice(1);
+  const scheduleMax = Math.max(1, ...schedule.map((m) => m.total));
+  const currentYear = new Date().getFullYear();
 
   const handleSetInitialBudget = () => {
     const value = Number(totalDraft);
@@ -214,7 +232,16 @@ function BudgetScreen() {
       >
         <Text style={styles.expenseLabel}>{expense.label}</Text>
         <Text style={styles.expenseAmounts}>
-          {formatUsd(expense.estimated)} - Paid {formatUsd(expense.paid)}
+          {t('budget.expenseAmounts', {
+            estimated: formatUsd(expense.estimated),
+            paid: formatUsd(expense.paid),
+          })}
+          {expense.installments?.length
+            ? ` · ${t('budget.installmentsPaid', {
+                paid: expense.installments.filter((i) => i.paid).length,
+                count: expense.installments.length,
+              })}`
+            : ''}
         </Text>
       </Pressable>
     );
@@ -232,7 +259,9 @@ function BudgetScreen() {
             date: formatMonthDay(expense.dueDate),
           });
     const isOverdue = !!expense.dueDate && expense.dueDate < todayKey;
-    const left = expense.estimated - expense.paid;
+    const next = nextInstallment(expense);
+    const nextIndex = next ? expense.installments!.indexOf(next) + 1 : 0;
+    const amount = nextPaymentAmount(expense);
 
     return (
       <Pressable
@@ -253,24 +282,39 @@ function BudgetScreen() {
           <Text
             style={[styles.paymentDue, isOverdue && styles.paymentOverdueText]}
           >
-            {t('budget.categoryDueText', {
-              category: category?.name ?? t('budget.unknownCategory'),
-              dueText,
-            })}
+            {next
+              ? t('budget.installmentDueText', {
+                  index: nextIndex,
+                  count: expense.installments!.length,
+                  dueText,
+                })
+              : t('budget.categoryDueText', {
+                  category: category?.name ?? t('budget.unknownCategory'),
+                  dueText,
+                })}
           </Text>
+          {next ? (
+            <Text style={styles.paymentRemaining}>
+              {t('budget.installmentRemaining', {
+                amount: formatUsd(expense.estimated - expense.paid),
+              })}
+            </Text>
+          ) : null}
         </View>
         <View style={styles.paymentAmountBox}>
-          <Text style={styles.paymentGroupAmount}>{formatUsd(left)}</Text>
+          <Text style={styles.paymentGroupAmount}>{formatUsd(amount)}</Text>
           <Pressable
             style={styles.markPaidButton}
             hitSlop={6}
             onPress={(event) => {
               event.stopPropagation?.();
-              markPaid(expense.id);
+              payNext(expense.id);
               void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             }}
           >
-            <Text style={styles.markPaidText}>{t('budget.markPaid')}</Text>
+            <Text style={styles.markPaidText}>
+              {next ? t('budget.payInstallment') : t('budget.markPaid')}
+            </Text>
           </Pressable>
         </View>
       </Pressable>
@@ -632,6 +676,43 @@ function BudgetScreen() {
           </Text>
         </View>
       </View>
+
+      {schedule.some((m) => m.count > 0) ? (
+        <View style={styles.monthCard}>
+          <Text style={styles.paymentCardLabel}>
+            {t('budget.thisMonthLabel', {
+              month: formatMonthKey(thisMonth.month, currentYear, true),
+            })}
+          </Text>
+          <Text style={styles.monthCardValue}>{formatUsd(thisMonth.total)}</Text>
+          <Text style={styles.monthCardMeta}>
+            {thisMonth.count > 0
+              ? t('budget.thisMonthCount', { count: thisMonth.count })
+              : t('budget.thisMonthNone')}
+          </Text>
+
+          <View style={styles.monthList}>
+            {nextMonths.map((m) => (
+              <View key={m.month} style={styles.monthRow}>
+                <Text style={styles.monthRowLabel}>
+                  {formatMonthKey(m.month, currentYear)}
+                </Text>
+                <View style={styles.monthBarTrack}>
+                  <View
+                    style={[
+                      styles.monthBarFill,
+                      { width: `${Math.round((m.total / scheduleMax) * 100)}%` },
+                    ]}
+                  />
+                </View>
+                <Text style={styles.monthRowValue}>
+                  {m.total > 0 ? formatUsd(m.total) : '-'}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
 
       {expenses.length === 0 ? (
         <View style={styles.emptyPaymentsCard}>
@@ -1287,6 +1368,69 @@ const styles = StyleSheet.create({
   },
   paymentOverdueText: {
     color: colors.error,
+  },
+  paymentRemaining: {
+    fontFamily: typography.fonts.regular,
+    fontSize: typography.sizes.caption,
+    color: colors.textTertiary,
+    marginTop: 2,
+  },
+  monthCard: {
+    backgroundColor: colors.backgroundSecondary,
+    borderRadius: 20,
+    padding: 16,
+    shadowColor: '#2E2429',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.06,
+    shadowRadius: 20,
+    elevation: 3,
+  },
+  monthCardValue: {
+    fontFamily: typography.fonts.bold,
+    fontSize: typography.sizes.h2,
+    color: colors.textPrimary,
+    marginTop: 6,
+  },
+  monthCardMeta: {
+    fontFamily: typography.fonts.regular,
+    fontSize: typography.sizes.caption,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  monthList: {
+    marginTop: 14,
+    gap: 10,
+  },
+  monthRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  monthRowLabel: {
+    width: 70,
+    fontFamily: typography.fonts.medium,
+    fontSize: typography.sizes.caption,
+    color: colors.textSecondary,
+    textTransform: 'capitalize',
+  },
+  monthBarTrack: {
+    flex: 1,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.surface2,
+    overflow: 'hidden',
+  },
+  monthBarFill: {
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.accent,
+  },
+  monthRowValue: {
+    minWidth: 76,
+    textAlign: 'right',
+    fontFamily: typography.fonts.semibold,
+    fontSize: typography.sizes.caption,
+    color: colors.textPrimary,
   },
   paymentAmountBox: {
     alignItems: 'flex-end',

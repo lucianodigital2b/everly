@@ -5,7 +5,7 @@ import { usePlanner } from './usePlanner';
 import { usePremium } from './usePremium';
 import { usePlannerStore } from '../zustand/planner';
 import { useGuestsStore } from '../zustand/guests';
-import { budgetSummary, useBudgetStore } from '../zustand/budget';
+import { budgetSummary, nextPaymentAmount, useBudgetStore } from '../zustand/budget';
 
 /**
  * What the assistant knows about this wedding, sent with every chat message
@@ -105,7 +105,7 @@ export function useAssistantContext(): Record<string, unknown> {
               label: due.label,
               category: categories.find((c) => c.id === due.categoryId)?.name,
               dueDate: due.dueDate,
-              amount: due.estimated - due.paid,
+              amount: nextPaymentAmount(due),
             }
           : undefined,
       };

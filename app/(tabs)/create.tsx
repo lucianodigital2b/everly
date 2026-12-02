@@ -42,9 +42,8 @@ import { appsFlyerService } from "../../services/appsflyer";
 import { captureStore } from "../../zustand/capture-store";
 import { retryFailedUploads } from "../../zustand/capture-store/uploader";
 import { authStore } from "../../zustand/auth-store";
-import { parseISODate, usePlannerStore } from "../../zustand/planner";
+import { weddingAlbumName, weddingCover, weddingNightEnd } from "../../utils/weddingEvent";
 import {
-  COVER_PRESETS,
   coverUploadFile,
   FILTER_PREVIEW_IMAGE,
   isHostedCover,
@@ -573,23 +572,6 @@ type WizardForm = {
 };
 
 // The album's name: the couple, as the planner has them.
-const weddingAlbumName = () => {
-  const { partnerA, partnerB } = usePlannerStore.getState();
-  const a = partnerA.trim();
-  const b = partnerB.trim();
-  if (a && b) return `${a} & ${b}`;
-  return a || b || t('create.defaultAlbumName');
-};
-
-// The album closes (and an "End of Event" reveal flips) on the wedding night.
-const weddingNightEnd = (): Date | null => {
-  const { weddingDate } = usePlannerStore.getState();
-  if (!weddingDate) return null;
-  const end = parseISODate(weddingDate);
-  end.setHours(23, 59, 0, 0);
-  return end;
-};
-
 // Read at call time, not at import: the planner store hydrates from storage
 // after this module loads.
 const emptyForm = (): WizardForm => ({
@@ -605,7 +587,7 @@ const emptyForm = (): WizardForm => ({
   participantLimit: "",
   filter: "none",
   // The couple's photo from the planner; a stock wedding cover until there is one.
-  coverImage: usePlannerStore.getState().coverUri ?? COVER_PRESETS[0].uri,
+  coverImage: weddingCover(),
   publicGallery: true,
 });
 

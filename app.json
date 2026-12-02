@@ -2,7 +2,7 @@
   "expo": {
     "name": "Everly",
     "slug": "everly-app",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "orientation": "portrait",
     "icon": "./assets/icon-logo.png",
     "userInterfaceStyle": "light",
@@ -26,6 +26,11 @@
       "bundleIdentifier": "com.get.everly",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "SKAdNetworkItems": [
+          { "SKAdNetworkIdentifier": "v9wttpbfk9.skadnetwork" },
+          { "SKAdNetworkIdentifier": "n38lu8286q.skadnetwork" }
+        ],
+        "NSAdvertisingAttributionReportEndpoint": "https://appsflyer-skadnetwork.com/",
         "NSCameraUsageDescription": "Everly needs access to your camera to take photos for events.",
         "NSMicrophoneUsageDescription": "Everly needs access to your microphone for video recording.",
         "NSPhotoLibraryUsageDescription": "Everly needs access to your photo library to upload photos to events.",

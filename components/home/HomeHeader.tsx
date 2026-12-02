@@ -18,13 +18,18 @@ export function HomeHeader() {
   const dateText = weddingDate ? formatDate(parseISODate(weddingDate)) : t('homeHeader.noDateSet');
 
   return (
-    <View style={styles.header}>
-      <View style={styles.avatar}>
-        <Text style={styles.initials}>{initials}</Text>
-      </View>
-      <View style={styles.textBlock}>
-        <Text style={styles.names}>{names}</Text>
-        <Text style={styles.date}>{dateText}</Text>
+    <View style={styles.wrapper}>
+      <Text style={styles.wordmark} maxFontSizeMultiplier={1.2}>
+        ever<Text style={{ color: colors.accent }}>ly</Text>
+      </Text>
+      <View style={styles.header}>
+        <View style={styles.avatar}>
+          <Text style={styles.initials}>{initials}</Text>
+        </View>
+        <View style={styles.textBlock}>
+          <Text style={styles.names}>{names}</Text>
+          <Text style={styles.date}>{dateText}</Text>
+        </View>
       </View>
     </View>
   );
@@ -40,6 +45,18 @@ function formatDate(date: Date): string {
 }
 
 const styles = StyleSheet.create({
+  wrapper: {
+    gap: 8,
+  },
+  // The same script wordmark as the welcome screen, centred above the
+  // couple's names.
+  wordmark: {
+    fontFamily: 'Script',
+    fontSize: 40,
+    lineHeight: 52,
+    color: colors.textPrimary,
+    textAlign: 'center',
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

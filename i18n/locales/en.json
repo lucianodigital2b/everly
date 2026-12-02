@@ -60,6 +60,15 @@
       "typeSubtitle": "Pick the closest one.",
       "worryTitle": "What worries you most?",
       "worrySubtitle": "We'll keep an eye on it first.",
+      "dreamTitle": "The Day After",
+      "dreamNow": "now",
+      "dreamEverlyMessage": "248 photos from your guests are ready 📸",
+      "dreamMomSender": "Mom",
+      "dreamMomMessage": "Still crying. Everything was perfect 😭",
+      "dreamInstagramMessage": "Your wedding post just hit 1,284 likes!",
+      "dreamFriendSender": "Jess",
+      "dreamFriendMessage": "Best wedding I've ever been to 🥂",
+      "dreamCaption": "Imagine waking up to this the day after your wedding.",
       "noDateYet": "We haven't set a date yet",
       "approxDateHint": "Roughly when?",
       "roles": {
@@ -1067,7 +1076,16 @@
     "categoryPaidInFull": "{{category}} · Paid in full",
     "title": "Budget",
     "tabBudget": "Budget",
-    "tabPayments": "Payments"
+    "tabPayments": "Payments",
+    "expenseAmounts": "{{estimated}} · {{paid}} paid",
+    "installmentsPaid": "{{paid}}/{{count}} installments",
+    "installmentDueText": "Installment {{index}}/{{count}} · {{dueText}}",
+    "installmentRemaining": "{{amount}} left in total",
+    "payInstallment": "Pay installment",
+    "thisMonthLabel": "Due in {{month}}",
+    "thisMonthCount_one": "{{count}} payment",
+    "thisMonthCount_other": "{{count}} payments",
+    "thisMonthNone": "Nothing due this month"
   },
   "expenseEdit": {
     "title": "Budget",
@@ -1087,7 +1105,16 @@
     "dueDate": "Due date",
     "setDueDate": "Set a due date",
     "save": "Save",
-    "removeExpense": "Remove expense"
+    "removeExpense": "Remove expense",
+    "splitTitle": "Pay in installments",
+    "splitSubtitle": "Split it into monthly payments and check each one off as you pay.",
+    "installmentCount": "Installments",
+    "firstInstallment": "First payment",
+    "pickDate": "Pick a date",
+    "installmentSummary": "{{count}} × {{amount}} · {{paid}} paid",
+    "installmentRow": "{{index}}/{{count}} · {{date}}",
+    "installmentHint": "Tap an installment to mark it paid. We'll remind you the day before each one is due.",
+    "splitMissing": "Fill in the cost, the number of installments (2 or more) and the first payment date."
   },
   "home": {
     "footer": "Here's to a beautiful day."
@@ -1173,7 +1200,10 @@
     "legendPending": "{{percent}}% to pay",
     "legendFree": "{{percent}}% free",
     "overLegend": "Over by {{amount}}",
-    "unlockLegend": "Unlock to see your budget breakdown"
+    "unlockLegend": "Unlock to see your budget breakdown",
+    "thisMonth": "This month",
+    "thisMonthValue_one": "{{amount}} in {{count}} payment",
+    "thisMonthValue_other": "{{amount}} in {{count}} payments"
   },
   "albums": {
     "noDate": "-",
@@ -1183,12 +1213,18 @@
       "evening": "evening,"
     },
     "noPhotos": "No photos in this gallery",
-    "startFirstGallery": "Start your first gallery below.",
+    "startFirstGallery": "Your wedding album comes ready.",
     "youHaveEvents_one": "You have {{count}} event.",
     "youHaveEvents_other": "You have {{count}} events.",
-    "noEventsTitle": "No events yet",
-    "noEventsSubtitle": "Create your first gallery and start collecting everyone's moments.",
-    "createEvent": "Create Event",
+    "weddingAlbum": {
+      "preparing": "Getting your wedding album ready...",
+      "failedTitle": "Couldn't get the album ready",
+      "failedSubtitle": "Check your connection and try again. The album comes with your names and wedding date.",
+      "failedAction": "Try again",
+      "deletedTitle": "Your wedding album was deleted",
+      "deletedSubtitle": "It comes back with your names and wedding date, empty and ready for guests.",
+      "deletedAction": "Bring it back"
+    },
     "active": "Active",
     "memories": "Memories",
     "greetingFirst": {
@@ -1566,5 +1602,10 @@
   "groupPicker": {
     "title": "Choose a group",
     "newGroup": "New group"
+  },
+  "paymentReminder": {
+    "title": "Due tomorrow: {{label}}",
+    "titleInstallment": "Installment {{index}}/{{count}} due tomorrow: {{label}}",
+    "body": "{{amount}}. Open Everly and mark it paid once you pay."
   }
 }

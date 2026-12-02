@@ -27,6 +27,7 @@ import { eventsApi, type Event, type EventPhoto } from "../../services/api";
 import { colors } from "../../constants/colors";
 import { eventCover, VINTAGE_FILTER } from "../../constants/sampleImages";
 import { t, LOCALE_TAG } from "../../i18n";
+import { useWeddingEvent } from "../../hooks/useWeddingEvent";
 
 // Home is split in two: what is happening now (a 9:16 hero carousel, one card
 // per live event) and what already happened (compact rows, each with a strip of
@@ -307,6 +308,8 @@ export default function EventsScreen() {
     queryKey: ["events"],
     queryFn: eventsApi.index,
   });
+  // The wedding album is made for the couple on the first empty list.
+  const weddingEvent = useWeddingEvent(events);
 
   const list = events ?? [];
   // Soonest to close first; memories newest first.
@@ -364,15 +367,21 @@ export default function EventsScreen() {
             <View style={{ height: 22 }} />
           )}
 
-          {list.length === 0 && (
-            <EmptyState
-              icon={PartyPopper}
-              title={t("albums.noEventsTitle")}
-              subtitle={t("albums.noEventsSubtitle")}
-              actionLabel={t("albums.createEvent")}
-              onAction={() => router.push("/(tabs)/create")}
-            />
-          )}
+          {list.length === 0 &&
+            (weddingEvent.status === "failed" || weddingEvent.status === "deleted" ? (
+              <EmptyState
+                icon={PartyPopper}
+                title={t(`albums.weddingAlbum.${weddingEvent.status}Title`)}
+                subtitle={t(`albums.weddingAlbum.${weddingEvent.status}Subtitle`)}
+                actionLabel={t(`albums.weddingAlbum.${weddingEvent.status}Action`)}
+                onAction={weddingEvent.create}
+              />
+            ) : (
+              <View style={styles.preparing}>
+                <ActivityIndicator color={colors.accent} />
+                <Text style={styles.preparingText}>{t("albums.weddingAlbum.preparing")}</Text>
+              </View>
+            ))}
 
           {/* ── Active ── */}
           {active.length > 0 && (
@@ -421,6 +430,17 @@ export default function EventsScreen() {
 }
 
 const styles = StyleSheet.create({
+  preparing: {
+    alignItems: "center",
+    paddingVertical: 40,
+    gap: 14,
+  },
+  preparingText: {
+    fontFamily: "Lexend-Regular",
+    fontSize: 15,
+    color: colors.textSecondary,
+    textAlign: "center",
+  },
   topRow: {
     flexDirection: "row",
     alignItems: "center",

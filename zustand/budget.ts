@@ -10,6 +10,13 @@ export type BudgetCategory = {
   color: string;
 };
 
+export type Installment = {
+  id: string;
+  amount: number;
+  dueDate: string; // YYYY-MM-DD
+  paid: boolean;
+};
+
 export type Expense = {
   id: string;
   categoryId: string;
@@ -19,6 +26,24 @@ export type Expense = {
   createdAt: number;
   dueDate: string | null; // YYYY-MM-DD
   taskId: string | null;
+  // Split into monthly payments ("10x no cartão"). When set, the installments
+  // are the source of truth: `paid` is the sum of the paid ones and `dueDate`
+  // is the next unpaid one, kept in sync by normalizeExpense() so every screen
+  // that only reads paid/dueDate keeps working.
+  installments: Installment[] | null;
+};
+
+/** One payment the couple still owes: a whole expense or one installment. */
+export type PendingPayment = {
+  expenseId: string;
+  installmentId: string | null;
+  label: string;
+  categoryId: string;
+  amount: number;
+  dueDate: string | null;
+  /** 1-based position and count, for "3/10". Null for a single payment. */
+  index: number | null;
+  count: number | null;
 };
 
 const DEFAULT_CATEGORIES: BudgetCategory[] = [
@@ -91,6 +116,153 @@ export const BUDGET_ITEM_SUGGESTIONS: Record<string, string[]> = {
   ],
 };
 
+const generateId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+function parseISO(iso: string): Date {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function toISO(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/** Same day `months` later, clamped to the end of shorter months (31 jan -> 28 feb). */
+export function addMonthsISO(iso: string, months: number): string {
+  const start = parseISO(iso);
+  const day = start.getDate();
+  const target = new Date(start.getFullYear(), start.getMonth() + months, 1);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(day, lastDay));
+  return toISO(target);
+}
+
+export const MAX_INSTALLMENTS = 48;
+
+/**
+ * Splits `total` into `count` monthly installments starting on `firstDueDate`.
+ * Whole amounts; the cents/remainder go on the first installment so the sum is
+ * exactly the total. `previous` keeps ids and paid flags by position, so
+ * changing the count or the date doesn't lose what was already paid.
+ */
+export function buildInstallments(
+  total: number,
+  count: number,
+  firstDueDate: string,
+  previous: Installment[] = [],
+): Installment[] {
+  const n = Math.max(1, Math.min(MAX_INSTALLMENTS, Math.floor(count)));
+  const safeTotal = Math.max(0, Math.round(total));
+  const base = Math.floor(safeTotal / n);
+  const remainder = safeTotal - base * n;
+
+  return Array.from({ length: n }, (_, i) => ({
+    id: previous[i]?.id ?? generateId() + i,
+    amount: i === 0 ? base + remainder : base,
+    dueDate: addMonthsISO(firstDueDate, i),
+    paid: previous[i]?.paid ?? false,
+  }));
+}
+
+/** Re-derives `paid` and `dueDate` from the installments, when there are any. */
+export function normalizeExpense(expense: Expense): Expense {
+  const list = expense.installments;
+  if (!list || list.length === 0) {
+    return { ...expense, installments: null };
+  }
+  const paid = list.reduce((sum, i) => sum + (i.paid ? i.amount : 0), 0);
+  const next = list.find((i) => !i.paid);
+  return {
+    ...expense,
+    paid,
+    dueDate: next ? next.dueDate : list[list.length - 1].dueDate,
+  };
+}
+
+/** The next unpaid installment, or null (single payment or all paid). */
+export function nextInstallment(expense: Expense): Installment | null {
+  return expense.installments?.find((i) => !i.paid) ?? null;
+}
+
+/** What the "next payment" of this expense is worth. */
+export function nextPaymentAmount(expense: Expense): number {
+  const next = nextInstallment(expense);
+  if (next) return next.amount;
+  return Math.max(0, expense.estimated - expense.paid);
+}
+
+/** Every payment still owed, one row per unpaid installment. */
+export function pendingPayments(expenses: Expense[]): PendingPayment[] {
+  const out: PendingPayment[] = [];
+  for (const expense of expenses) {
+    const list = expense.installments;
+    if (list && list.length > 0) {
+      list.forEach((inst, i) => {
+        if (inst.paid || inst.amount <= 0) return;
+        out.push({
+          expenseId: expense.id,
+          installmentId: inst.id,
+          label: expense.label,
+          categoryId: expense.categoryId,
+          amount: inst.amount,
+          dueDate: inst.dueDate,
+          index: i + 1,
+          count: list.length,
+        });
+      });
+      continue;
+    }
+    const left = expense.estimated - expense.paid;
+    if (left <= 0) continue;
+    out.push({
+      expenseId: expense.id,
+      installmentId: null,
+      label: expense.label,
+      categoryId: expense.categoryId,
+      amount: left,
+      dueDate: expense.dueDate,
+      index: null,
+      count: null,
+    });
+  }
+  return out;
+}
+
+export type MonthTotal = {
+  month: string; // YYYY-MM
+  total: number;
+  count: number;
+};
+
+/**
+ * What's due in each of the next `months` months, starting with the current
+ * one. Anything already overdue is folded into the current month, since it
+ * still has to be paid now.
+ */
+export function monthlySchedule(expenses: Expense[], months = 6, today = new Date()): MonthTotal[] {
+  const first = new Date(today.getFullYear(), today.getMonth(), 1);
+  const keys = Array.from({ length: months }, (_, i) => {
+    const d = new Date(first.getFullYear(), first.getMonth() + i, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  });
+  const totals = new Map(keys.map((k) => [k, { month: k, total: 0, count: 0 }]));
+  const currentKey = keys[0];
+
+  for (const payment of pendingPayments(expenses)) {
+    if (!payment.dueDate) continue;
+    const key = payment.dueDate.slice(0, 7);
+    const bucket = totals.get(key < currentKey ? currentKey : key);
+    if (!bucket) continue;
+    bucket.total += payment.amount;
+    bucket.count += 1;
+  }
+
+  return keys.map((k) => totals.get(k)!);
+}
+
 type BudgetState = {
   total: number | null;
   categories: BudgetCategory[];
@@ -103,16 +275,19 @@ type BudgetState = {
     paid: number;
     dueDate?: string | null;
     taskId?: string | null;
+    installments?: Installment[] | null;
   }) => string;
   updateExpense: (
     id: string,
     patch: Partial<Omit<Expense, 'id' | 'createdAt'>>,
   ) => void;
   removeExpense: (id: string) => void;
+  /** Pays the whole expense: every installment, or the full amount. */
   markPaid: (id: string) => void;
+  /** Pays the next unpaid installment (or the whole expense if not split). */
+  payNext: (id: string) => void;
+  toggleInstallmentPaid: (expenseId: string, installmentId: string) => void;
 };
-
-const generateId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 export const useBudgetStore = create<BudgetState>()(
   persist(
@@ -125,7 +300,7 @@ export const useBudgetStore = create<BudgetState>()(
 
       addExpense: (p) => {
         const id = generateId();
-        const expense: Expense = {
+        const expense: Expense = normalizeExpense({
           id,
           categoryId: p.categoryId,
           label: p.label,
@@ -134,7 +309,8 @@ export const useBudgetStore = create<BudgetState>()(
           createdAt: Date.now(),
           dueDate: p.dueDate ?? null,
           taskId: p.taskId ?? null,
-        };
+          installments: p.installments ?? null,
+        });
         set((state) => ({ expenses: [...state.expenses, expense] }));
         return id;
       },
@@ -142,7 +318,7 @@ export const useBudgetStore = create<BudgetState>()(
       updateExpense: (id, patch) =>
         set((state) => ({
           expenses: state.expenses.map((expense) =>
-            expense.id === id ? { ...expense, ...patch } : expense,
+            expense.id === id ? normalizeExpense({ ...expense, ...patch }) : expense,
           ),
         })),
 
@@ -153,14 +329,50 @@ export const useBudgetStore = create<BudgetState>()(
 
       markPaid: (id) =>
         set((state) => ({
+          expenses: state.expenses.map((expense) => {
+            if (expense.id !== id) return expense;
+            if (expense.installments?.length) {
+              return normalizeExpense({
+                ...expense,
+                installments: expense.installments.map((i) => ({ ...i, paid: true })),
+              });
+            }
+            return { ...expense, paid: expense.estimated };
+          }),
+        })),
+
+      payNext: (id) =>
+        set((state) => ({
+          expenses: state.expenses.map((expense) => {
+            if (expense.id !== id) return expense;
+            const next = nextInstallment(expense);
+            if (!next) return { ...expense, paid: expense.estimated };
+            return normalizeExpense({
+              ...expense,
+              installments: expense.installments!.map((i) =>
+                i.id === next.id ? { ...i, paid: true } : i,
+              ),
+            });
+          }),
+        })),
+
+      toggleInstallmentPaid: (expenseId, installmentId) =>
+        set((state) => ({
           expenses: state.expenses.map((expense) =>
-            expense.id === id ? { ...expense, paid: expense.estimated } : expense,
+            expense.id === expenseId && expense.installments
+              ? normalizeExpense({
+                  ...expense,
+                  installments: expense.installments.map((i) =>
+                    i.id === installmentId ? { ...i, paid: !i.paid } : i,
+                  ),
+                })
+              : expense,
           ),
         })),
     }),
     {
       name: 'budget-store',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => AsyncStorage),
       migrate: (persistedState, _version) => {
         const state = (persistedState ?? {}) as Partial<BudgetState>;
@@ -171,6 +383,7 @@ export const useBudgetStore = create<BudgetState>()(
             ...expense,
             dueDate: expense.dueDate ?? null,
             taskId: expense.taskId ?? null,
+            installments: expense.installments ?? null,
           })),
         } as BudgetState;
       },

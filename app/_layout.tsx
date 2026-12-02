@@ -29,6 +29,9 @@ import { authStore } from "../zustand/auth-store";
 import { appsFlyerService } from "../services/appsflyer";
 import { useAppleCredentialWatch } from "../hooks/useAppleCredentialWatch";
 import { useWidgetSync } from "../hooks/useWidgetSync";
+import { startPaymentReminderSync } from "../services/paymentReminders";
+import * as Notifications from "expo-notifications";
+import { router } from "expo-router";
 import ThemeProvider from "../components/ThemeProvider";
 import { colors } from "../constants/colors";
 import GlobalNotifications from "../components/GlobalNotifications";
@@ -71,6 +74,22 @@ export default function RootLayout() {
       const afUid = await appsFlyerService.getUID();
       await revenueCat.linkAppsFlyer(afUid);
     })();
+  }, []);
+
+  // Local reminder the day before each payment/installment, kept in step with
+  // the budget. Tapping one opens the Payments tab.
+  useEffect(() => {
+    const stopSync = startPaymentReminderSync();
+    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+      const data = response.notification.request.content.data as { type?: string } | undefined;
+      if (data?.type === "payment-reminder") {
+        router.push({ pathname: "/budget", params: { tab: "payments" } });
+      }
+    });
+    return () => {
+      stopSync();
+      sub.remove();
+    };
   }, []);
 
   // Identify the signed-in account to RevenueCat as soon as it is known, not

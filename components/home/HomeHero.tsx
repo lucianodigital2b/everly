@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useCountdown, type PlannerData } from '../../hooks/usePlanner';
 import { PressableScale } from './PressableScale';
@@ -14,7 +14,8 @@ type Props = {
   weddingDate: string | null;
 };
 
-// The countdown card: one big number and one thin progress line. Names and
+// The countdown card: the big numbers next to a hand-drawn couple on a bench,
+// and one thin progress line. Names and
 // date already sit in HomeHeader right above it, and guests/tasks have their
 // own cards below, so this card carries nothing else.
 export function HomeHero({ planner, weddingDate }: Props) {
@@ -45,11 +46,21 @@ export function HomeHero({ planner, weddingDate }: Props) {
 
   return (
     <PressableScale onPress={() => router.push('/(tabs)/plan')} style={styles.card}>
-      {isToday ? (
-        <Text style={styles.bigNumber}>{t('homeHero.today')}</Text>
-      ) : (
-        <DaysAndHours weddingDate={weddingDate} />
-      )}
+      <View style={styles.topRow}>
+        <View style={styles.countBlock}>
+          {isToday ? (
+            <Text style={styles.bigNumber}>{t('homeHero.today')}</Text>
+          ) : (
+            <DaysAndHours weddingDate={weddingDate} />
+          )}
+        </View>
+        <Image
+          source={require('../../assets/images/home-couple-bench.png')}
+          style={styles.art}
+          resizeMode="contain"
+          accessibilityIgnoresInvertColors
+        />
+      </View>
 
       <View style={styles.progressRow}>
         <View style={styles.progressTrack}>
@@ -82,6 +93,21 @@ function DaysAndHours({ weddingDate }: { weddingDate: string }) {
 }
 
 const styles = StyleSheet.create({
+  // Numbers on the left, centred vertically against the couple drawing.
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  countBlock: {
+    flex: 1,
+  },
+  // Hand-drawn couple on a bench (transparent PNG, aspect ~0.98).
+  art: {
+    width: 116,
+    height: 118,
+    marginRight: -8,
+    marginVertical: -6,
+  },
   countRow: {
     flexDirection: 'row',
     gap: 28,

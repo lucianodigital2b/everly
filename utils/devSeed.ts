@@ -3,7 +3,7 @@
 // Settings; never call it from production code.
 import { usePlannerStore } from '../zustand/planner';
 import { useGuestsStore, type AgeGroup, type MenuChoice, type RsvpStatus } from '../zustand/guests';
-import { useBudgetStore } from '../zustand/budget';
+import { buildInstallments, useBudgetStore } from '../zustand/budget';
 
 type Row = [name: string, group: string, status: RsvpStatus, menu: MenuChoice, plusOne?: boolean, age?: AgeGroup, phone?: string];
 
@@ -72,4 +72,15 @@ export function loadDemoWedding() {
   for (const [categoryId, label, estimated, paid, dueDate] of items) {
     budget.addExpense({ categoryId, label, estimated, paid, dueDate });
   }
+  // A cost split into 10 monthly installments, 3 already paid.
+  budget.addExpense({
+    categoryId: 'catering',
+    label: 'Bar and drinks (10x)',
+    estimated: 5000,
+    paid: 0,
+    installments: buildInstallments(5000, 10, '2026-10-10').map((inst, i) => ({
+      ...inst,
+      paid: i < 3,
+    })),
+  });
 }
