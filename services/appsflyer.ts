@@ -128,6 +128,24 @@ const logEvent = async (
   }
 };
 
+/** Funnel events for the SKAN / conversion-value schema. */
+export const AF_EVENTS = {
+  /** Survey finished — the moment the plan exists, account or not. */
+  lead: () =>
+    logEvent('af_complete_registration', {
+      af_registration_method: 'onboarding_survey',
+    }),
+
+  /** Paywall opened. Fired from `presentPaywall`, so it survives a UI swap. */
+  initiateCheckout: () => logEvent('af_initiated_checkout', {}),
+
+  /** An account was actually created with Apple. */
+  registrationCompleted: () =>
+    logEvent('af_complete_registration', {
+      af_registration_method: 'apple',
+    }),
+} as const;
+
 // NOTE: purchase/revenue events are NOT logged here. RevenueCat forwards them to
 // AppsFlyer server-side via its native integration (see revenueCat.linkAppsFlyer).
 // Logging `af_purchase` from the client too would double-count the revenue.

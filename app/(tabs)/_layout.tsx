@@ -19,6 +19,7 @@ import { TAB_BAR_GAP, TAB_PILL_H, TAB_PILL_PAD, TAB_SLOT } from "../../constants
 import { GlassSurface } from "../../components/GlassSurface";
 import { AssistantFab } from "../../components/AssistantFab";
 import { usePlannerStore } from "../../zustand/planner";
+import { useScreenTracking } from "../../hooks/useScreenTracking";
 
 // ─── Tab switch motion ────────────────────────────────────────────────────────
 // TabSlot's default renderer only flips the old tab to `display: none` and the
@@ -145,6 +146,7 @@ const CreateButton = forwardRef<View, TabTriggerSlotProps>(({ onPress }, ref) =>
 ));
 
 export default function TabLayout() {
+  useScreenTracking();
   const insets = useSafeAreaInsets();
   // The create wizard is a full-screen flow with its own back button and CTA —
   // the nav pill only competes with them there. Same for the seating map, which

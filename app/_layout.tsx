@@ -38,6 +38,7 @@ import ThemeProvider from "../components/ThemeProvider";
 import { colors } from "../constants/colors";
 import GlobalNotifications from "../components/GlobalNotifications";
 import { PostHogProvider } from "posthog-react-native";
+import { posthog } from "../services/posthog";
 import { queryClient } from "../services/queryClient";
 
 SplashScreen.preventAutoHideAsync();
@@ -84,6 +85,7 @@ export default function RootLayout() {
     const stopSync = startPaymentReminderSync();
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
       const data = response.notification.request.content.data as { type?: string } | undefined;
+      posthog.capture("push_opened", { type: data?.type ?? null });
       if (data?.type === "payment-reminder") {
         router.push({ pathname: "/budget", params: { tab: "payments" } });
       }
@@ -147,10 +149,8 @@ export default function RootLayout() {
 
   return (
     <PostHogProvider
-      apiKey="phc_JqPDRS6CSbUKx1UCw2ov870xYvU6R4ySMJGfWVDm3zt"
-      options={{
-        host: "https://us.i.posthog.com",
-      }}
+      client={posthog}
+      autocapture={{ captureTouches: true, captureScreens: false }}
     >
       <ThemeProvider>
         <QueryClientProvider client={queryClient}>

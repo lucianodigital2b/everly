@@ -5,7 +5,8 @@ import * as AppleAuthentication from "expo-apple-authentication";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { authApi } from "../../services/api";
 import { appleAuth } from "../../services/appleAuth";
-import { appsFlyerService } from "../../services/appsflyer";
+import { AF_EVENTS, appsFlyerService } from "../../services/appsflyer";
+import { posthog } from "../../services/posthog";
 import { StorageHelper } from "../../utils";
 import { t } from '../../i18n';
 
@@ -24,6 +25,28 @@ const isAppleCancel = (error: any) => {
     code === "1001" ||
     /cancel/i.test(String(error?.message ?? ""))
   );
+};
+
+/** Ties PostHog events to the account. Never fatal — analytics must not block sign-in. */
+const identifyAnalytics = (user: any) => {
+  if (!user?.id) return;
+  try {
+    posthog.identify(String(user.id), {
+      email: user.email,
+      name: user.name,
+    });
+  } catch (e) {
+    console.warn("[PostHog] identify failed", e);
+  }
+};
+
+/** Drops the identity so the next account does not inherit this one's events. */
+const resetAnalytics = () => {
+  try {
+    posthog.reset();
+  } catch (e) {
+    console.warn("[PostHog] reset failed", e);
+  }
 };
 
 const actions = (dispatch: any) => ({
@@ -69,6 +92,14 @@ const actions = (dispatch: any) => ({
 
       dispatch({ type: Types.AUTH_LOGIN_FULFILLED, payload: data });
       appsFlyerService.setUserId(data.user?.id);
+      // Apple sign-in both creates and resumes accounts, and the API does not
+      // say which: an account made in the last minutes counts as a sign-up.
+      const createdAt = Date.parse(data.user?.created_at ?? "");
+      if (createdAt && Date.now() - createdAt < 10 * 60 * 1000) {
+        AF_EVENTS.registrationCompleted();
+        posthog.capture("account_created", { method: "apple" });
+      }
+      identifyAnalytics(data.user);
     } catch (error: any) {
       // Dismissing the Apple sheet is not a failure — reset quietly, no toast.
       if (isAppleCancel(error)) {
@@ -104,6 +135,7 @@ const actions = (dispatch: any) => ({
     } catch {
       // best-effort — clear local state regardless
     } finally {
+      resetAnalytics();
       await StorageHelper.removeItem("token");
       await AsyncStorage.removeItem("auth-store");
       await appleAuth.forgetSession();

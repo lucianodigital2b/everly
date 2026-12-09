@@ -14,6 +14,7 @@ import { typography } from "../../constants/typography";
 import { authStore } from "../../zustand/auth-store";
 import { usePlannerStore } from "../../zustand/planner";
 import actions from "../../zustand/auth-store/actions";
+import { posthog } from "../../services/posthog";
 import { t } from "../../i18n";
 
 // Apple's mark, which lucide doesn't carry.
@@ -41,6 +42,16 @@ export default function Welcome() {
   const [signingIn, setSigningIn] = useState(false);
   // Apple Sign In is iOS-only; hide the button where it isn't offered.
   const [appleAvailable, setAppleAvailable] = useState(Platform.OS === "ios");
+
+  useEffect(() => {
+    posthog.capture("onboarding_step_viewed", {
+      step_index: 0,
+      step_id: "welcome",
+      step_type: "welcome",
+      total_steps: 13,
+    });
+    posthog.capture("onboarding_started");
+  }, []);
 
   useEffect(() => {
     if (Platform.OS !== "ios") return;

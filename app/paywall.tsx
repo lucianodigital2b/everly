@@ -97,6 +97,7 @@ export default function PaywallScreen() {
   // Never hard without a configured SDK: no plan can load, so a wall would
   // leave nothing on screen that works.
   const hard = mode === 'hard';
+  const paywallMode = hard ? 'hard' : 'soft';
   const reducedMotion = useReducedMotion();
 
   // Persisted "intro seen" without an onboarding store. AsyncStorage is enough.
@@ -117,11 +118,23 @@ export default function PaywallScreen() {
   const [exitPkg, setExitPkg] = useState<PurchasesPackage | null>(null);
   const [exitOfferOpen, setExitOfferOpen] = useState(false);
   const exitOfferShown = useRef(false);
+  const paywallOpenedFired = useRef(false);
+  const paywallViewedFired = useRef(false);
 
   useEffect(() => {
     setPaywallMounted(true);
     return () => setPaywallMounted(false);
   }, []);
+
+  useEffect(() => {
+    if (paywallOpenedFired.current) return;
+    paywallOpenedFired.current = true;
+    posthog?.capture('paywall_opened', { paywall_mode: paywallMode });
+  }, [paywallMode, posthog]);
+
+  useEffect(() => {
+    posthog?.capture('paywall_step_viewed', { step });
+  }, [step, posthog]);
 
   // Hard mode: Android's back button must not dismiss the wall either.
   useEffect(() => {
@@ -184,6 +197,7 @@ export default function PaywallScreen() {
       );
       if (plans.length === 0) {
         setLoadFailed(true);
+        posthog?.capture('paywall_load_failed', { reason: 'empty_offering' });
         return;
       }
       setPackages(plans);
@@ -193,14 +207,25 @@ export default function PaywallScreen() {
       );
     } catch (e: any) {
       console.error('[Paywall] getPremiumPackages failed', e);
+      posthog?.capture('paywall_load_failed', { reason: 'offerings_error' });
       setLoadFailed(true);
     }
-  }, []);
+  }, [posthog]);
 
   useEffect(() => {
     if (introSeen === null) return; // wait for intro flag
     loadOfferings();
   }, [loadOfferings, introSeen]);
+
+  useEffect(() => {
+    if (paywallViewedFired.current || !packages || packages.length === 0) return;
+    paywallViewedFired.current = true;
+    posthog?.capture('paywall_viewed', {
+      paywall_mode: paywallMode,
+      plan_count: packages.length,
+      plans: packages.map((p) => p.identifier),
+    });
+  }, [packages, paywallMode, posthog]);
 
   const selected = useMemo(
     () => packages?.find((p) => p.identifier === selectedId) ?? null,
@@ -214,6 +239,17 @@ export default function PaywallScreen() {
   const exitOfferReady =
     !hard && !!exitPkg && !!exitTrial && !!annual && !annualTrial;
 
+  const planProps = (pkg: PurchasesPackage | null, offer: string | null = null) => ({
+    package_id: pkg?.identifier ?? null,
+    product_id: pkg?.product?.identifier ?? null,
+    package_type: pkg?.packageType ?? null,
+    price: pkg?.product?.price ?? null,
+    currency: pkg?.product?.currencyCode ?? null,
+    trial_days: pkg ? trialDays(pkg) : null,
+    paywall_mode: paywallMode,
+    offer,
+  });
+
   /** Leaves the soft paywall, showing the exit offer first (once per visit). */
   function handleClose() {
     if (exitOfferReady && !exitOfferShown.current) {
@@ -226,6 +262,7 @@ export default function PaywallScreen() {
       return;
     }
     if (exitOfferOpen) posthog?.capture('paywall_exit_offer_dismissed');
+    posthog?.capture('paywall_closed', { paywall_mode: paywallMode, step });
     router.back();
   }
 
@@ -252,12 +289,15 @@ export default function PaywallScreen() {
     if (!pkg || busy) return;
     const pkgTrial = trialDays(pkg);
     const fromExit = pkg === exitPkg;
+    const offer = fromExit ? 'exit_offer' : null;
+    posthog?.capture('paywall_purchase_started', planProps(pkg, offer));
     setBusy('purchase');
     try {
       // services/revenuecat.ts never throws: a failure comes back as `error`.
       const result: any = await purchasePackage(pkg);
       const entitled = !!result?.customerInfo?.entitlements?.active?.['premium'];
       if (entitled) {
+        posthog?.capture('paywall_purchase_completed', planProps(pkg, offer));
         if (fromExit) {
           posthog?.capture('paywall_exit_offer_converted', {
             product: pkg.product.identifier,
@@ -271,8 +311,19 @@ export default function PaywallScreen() {
           });
         }
         closeAfterSuccess();
-      } else if (!result?.error?.userCancelled) {
-        if (result?.error) console.error('[Paywall] purchase failed', result.error);
+      } else if (result?.error?.userCancelled) {
+        posthog?.capture('paywall_purchase_cancelled', planProps(pkg, offer));
+      } else {
+        if (result?.error) {
+          console.error('[Paywall] purchase failed', result.error);
+          posthog?.capture('paywall_purchase_failed', {
+            ...planProps(pkg, offer),
+            code: result.error.code,
+            message: result.error.message,
+          });
+        } else {
+          posthog?.capture('paywall_purchase_no_entitlement', planProps(pkg, offer));
+        }
         Alert.alert(
           t('paywall.purchaseFailedTitle'),
           t('paywall.purchaseFailedBody'),
@@ -280,6 +331,15 @@ export default function PaywallScreen() {
       }
     } catch (e: any) {
       console.error('[Paywall] purchase failed', e);
+      if (e?.userCancelled) {
+        posthog?.capture('paywall_purchase_cancelled', planProps(pkg, offer));
+      } else {
+        posthog?.capture('paywall_purchase_failed', {
+          ...planProps(pkg, offer),
+          code: e?.code,
+          message: e?.message,
+        });
+      }
       Alert.alert(t('paywall.purchaseFailedTitle'), t('paywall.purchaseFailedBody'));
     } finally {
       setBusy(null);
@@ -288,9 +348,11 @@ export default function PaywallScreen() {
 
   async function handleRestore() {
     if (busy) return;
+    posthog?.capture('paywall_restore_started');
     setBusy('restore');
     try {
       const restored = await restorePremiumPurchases();
+      posthog?.capture('paywall_restore_completed', { entitled: restored });
       if (restored) {
         Alert.alert(
           t('paywall.restoredTitle'),
@@ -300,8 +362,9 @@ export default function PaywallScreen() {
       } else {
         Alert.alert(t('paywall.nothingToRestoreTitle'), t('paywall.nothingToRestoreBody'));
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error('[Paywall] restore failed', e);
+      posthog?.capture('paywall_restore_failed', { code: e?.code, message: e?.message });
       Alert.alert(t('paywall.nothingToRestoreTitle'), t('paywall.restoreFailedBody'));
     } finally {
       setBusy(null);
@@ -333,6 +396,7 @@ export default function PaywallScreen() {
   function handleSelectPlan(pkg: PurchasesPackage) {
     if (pkg.identifier === selectedId) return;
     Haptics.selectionAsync();
+    posthog?.capture('paywall_plan_selected', planProps(pkg));
     setSelectedId(pkg.identifier);
   }
 

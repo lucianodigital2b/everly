@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { LANGUAGE, t } from '../i18n';
+import { posthog } from '../services/posthog';
 import type { Receipt } from '../services/receipts';
 
 export type BudgetCategory = {
@@ -318,12 +319,15 @@ type BudgetState = {
 
 export const useBudgetStore = create<BudgetState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       total: null,
       categories: DEFAULT_CATEGORIES,
       expenses: [],
 
-      setTotal: (n) => set({ total: n }),
+      setTotal: (n) => {
+        posthog.capture('budget_set', { has_total: true });
+        set({ total: n });
+      },
 
       addExpense: (p) => {
         const id = generateId();
@@ -339,6 +343,7 @@ export const useBudgetStore = create<BudgetState>()(
           installments: p.installments ?? null,
           receipts: p.receipts ?? [],
         });
+        posthog.capture('expense_added', { expense_id: id });
         set((state) => ({ expenses: [...state.expenses, expense] }));
         return id;
       },
@@ -350,12 +355,17 @@ export const useBudgetStore = create<BudgetState>()(
           ),
         })),
 
-      removeExpense: (id) =>
+      removeExpense: (id) => {
+        const exists = get().expenses.some((expense) => expense.id === id);
+        if (exists) posthog.capture('expense_removed', { expense_id: id });
         set((state) => ({
           expenses: state.expenses.filter((expense) => expense.id !== id),
-        })),
+        }));
+      },
 
-      markPaid: (id) =>
+      markPaid: (id) => {
+        const exists = get().expenses.some((expense) => expense.id === id);
+        if (exists) posthog.capture('expense_paid', { expense_id: id });
         set((state) => ({
           expenses: state.expenses.map((expense) => {
             if (expense.id !== id) return expense;
@@ -367,9 +377,12 @@ export const useBudgetStore = create<BudgetState>()(
             }
             return { ...expense, paid: expense.estimated };
           }),
-        })),
+        }));
+      },
 
-      payNext: (id) =>
+      payNext: (id) => {
+        const exists = get().expenses.some((expense) => expense.id === id);
+        if (exists) posthog.capture('expense_paid', { expense_id: id });
         set((state) => ({
           expenses: state.expenses.map((expense) => {
             if (expense.id !== id) return expense;
@@ -382,9 +395,17 @@ export const useBudgetStore = create<BudgetState>()(
               ),
             });
           }),
-        })),
+        }));
+      },
 
-      toggleInstallmentPaid: (expenseId, installmentId) =>
+      toggleInstallmentPaid: (expenseId, installmentId) => {
+        const expense = get().expenses.find((e) => e.id === expenseId);
+        const installment = expense?.installments?.find(
+          (i) => i.id === installmentId,
+        );
+        if (expense && installment && !installment.paid) {
+          posthog.capture('expense_paid', { expense_id: expenseId });
+        }
         set((state) => ({
           expenses: state.expenses.map((expense) =>
             expense.id === expenseId && expense.installments
@@ -396,7 +417,8 @@ export const useBudgetStore = create<BudgetState>()(
                 })
               : expense,
           ),
-        })),
+        }));
+      },
     }),
     {
       name: 'budget-store',

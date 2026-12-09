@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Keyboard,
@@ -86,6 +86,7 @@ import { SourceLogo } from '../../components/SourceLogo';
 import { DreamNotifications } from '../../components/DreamNotifications';
 import { PlanBuilding } from '../../components/plan/PlanBuilding';
 import { usePostHog } from 'posthog-react-native';
+import { AF_EVENTS } from '../../services/appsflyer';
 
 // "How did you hear about Everly?" (ob_source in PostHog and RevenueCat).
 // AppsFlyer files organic TikTok, Instagram and Pinterest all as "organic",
@@ -248,6 +249,7 @@ function SetupWizard() {
   const [source, setSource] = useState<string | null>(null);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const posthog = usePostHog();
+  const completedFired = useRef(false);
 
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -267,6 +269,16 @@ function SetupWizard() {
   const currentYear = today.getFullYear();
   const currentMonth = today.getMonth() + 1;
   const stepId = WIZARD_STEPS[step];
+
+  useEffect(() => {
+    posthog?.capture('onboarding_step_viewed', {
+      step_index: step + 1,
+      step_id: stepId,
+      step_type: 'wizard',
+      total_steps: WIZARD_STEPS.length + 1,
+    });
+  }, [step, stepId, posthog]);
+
   const approxMonths = Array.from({ length: 12 }, (_, i) => ({
     month: i + 1,
     label: new Date(2000, i, 1, 12, 0, 0, 0).toLocaleDateString(LOCALE_TAG, {
@@ -431,13 +443,36 @@ function SetupWizard() {
   };
 
   const startBuild = () => {
+    posthog?.capture('onboarding_build_started');
     Keyboard.dismiss();
     setBuilding(true);
   };
 
   const finishBuild = () => {
+    if (!completedFired.current) {
+      const responsesCount = [
+        role,
+        partnerA.trim(),
+        partnerB.trim(),
+        date,
+        weddingType,
+        vibe.color,
+        vibe.style,
+        vibe.season,
+        vibe.honeymoon,
+        guestEstimate,
+        budget !== null || notSure ? true : null,
+        bookedIds.length > 0 ? true : null,
+        worry,
+        source,
+      ].filter((v) => v !== null && v !== "").length;
+      posthog?.capture('onboarding_completed', { responses_count: responsesCount });
+      completedFired.current = true;
+    }
+
     commitWizard();
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    AF_EVENTS.lead();
     // End of onboarding: the soft paywall (closable), once, right after the
     // plan is built. Subscribers and builds without RevenueCat skip it.
     presentPaywallIfNotSubscribed('soft');
@@ -478,7 +513,13 @@ function SetupWizard() {
       >
         <View style={styles.wizardHeaderRow}>
           {step > 0 ? (
-            <Pressable onPress={() => setStep((prev) => prev - 1)} hitSlop={8}>
+            <Pressable
+              onPress={() => {
+                posthog?.capture('onboarding_step_back', { from_step_id: stepId });
+                setStep((prev) => prev - 1);
+              }}
+              hitSlop={8}
+            >
               <ChevronLeft size={26} color={colors.textPrimary} />
             </Pressable>
           ) : (

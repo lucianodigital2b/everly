@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { PhaseId } from '../data/weddingPlan';
 import type { VibeField } from '../data/weddingVibe';
+import { posthog } from '../services/posthog';
 
 export type Vibe = Record<VibeField, string | null>;
 const EMPTY_VIBE: Vibe = { color: null, season: null, style: null, honeymoon: null };
@@ -62,6 +63,9 @@ type PlannerActions = {
 
 export type PlannerStore = PlannerState & PlannerActions;
 
+const phaseForTaskId = (state: PlannerState, id: string): string | null =>
+  state.customTasks.find((task) => task.id === id)?.phase ?? null;
+
 const initialState: PlannerState = {
   partnerA: '',
   partnerB: '',
@@ -81,7 +85,7 @@ const initialState: PlannerState = {
 
 export const usePlannerStore = create<PlannerStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       ...initialState,
 
       setCouple: (a, b) => set({ partnerA: a.trim(), partnerB: b.trim() }),
@@ -95,7 +99,21 @@ export const usePlannerStore = create<PlannerStore>()(
         })),
       setCover: (uri) => set({ coverUri: uri }),
 
-      toggleDone: (id) =>
+      toggleDone: (id) => {
+        const current = get();
+        const existing = current.marks[id];
+        if (existing?.state === 'done') {
+          posthog.capture('task_uncompleted', {
+            task_id: id,
+            phase: phaseForTaskId(current, id),
+          });
+        } else {
+          posthog.capture('task_completed', {
+            task_id: id,
+            phase: phaseForTaskId(current, id),
+          });
+        }
+
         set((current) => {
           const existing = current.marks[id];
           const pendingToDone: Mark = { state: 'done', at: Date.now() };
@@ -109,7 +127,8 @@ export const usePlannerStore = create<PlannerStore>()(
             return { marks: doneToPending };
           }
           return { marks: { ...current.marks, [id]: pendingToDone } };
-        }),
+        });
+      },
 
       skip: (id) =>
         set((current) => ({
@@ -126,7 +145,8 @@ export const usePlannerStore = create<PlannerStore>()(
           return { marks };
         }),
 
-      markDoneMany: (ids) =>
+      markDoneMany: (ids) => {
+        posthog.capture('tasks_bulk_completed', { count: ids.length });
         set((current) => {
           const now = Date.now();
           const newMarks = { ...current.marks };
@@ -134,7 +154,8 @@ export const usePlannerStore = create<PlannerStore>()(
             newMarks[id] = { state: 'done', at: now };
           });
           return { marks: newMarks };
-        }),
+        });
+      },
 
       addCustomTask: (title, phase) => {
         const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -144,6 +165,7 @@ export const usePlannerStore = create<PlannerStore>()(
           phase,
           createdAt: Date.now(),
         };
+        posthog.capture('task_created', { task_id: id, phase });
         set((current) => ({
           customTasks: [...current.customTasks, task],
         }));

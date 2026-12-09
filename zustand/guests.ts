@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { posthog } from '../services/posthog';
 import { t, LOCALE_TAG } from '../i18n';
 
 // No 'declined' since 2026-11-23: a guest is either pending or confirmed.
@@ -119,34 +120,46 @@ export const useGuestsStore = create<GuestsState>()(
           menu: input.menu ?? (input.age === 'child' ? 'kids' : 'unset'),
           coupleSlot: null,
         };
+        posthog.capture('guest_added', { source: 'manual', count: 1 });
         set((state) => ({ guests: [...state.guests, guest] }));
         return id;
       },
 
-      updateGuest: (id, patch) =>
+      updateGuest: (id, patch) => {
+        if (patch.status !== undefined) {
+          const guest = get().guests.find((g) => g.id === id);
+          if (guest) posthog.capture('rsvp_changed', { status: patch.status });
+        }
         set((state) => ({
           guests: state.guests.map((guest) =>
             guest.id === id ? { ...guest, ...patch } : guest,
           ),
-        })),
+        }));
+      },
 
-      removeGuest: (id) =>
-        set((state) => {
-          const guest = state.guests.find((g) => g.id === id);
-          if (!guest || guest.coupleSlot !== null) return {};
-          return { guests: state.guests.filter((g) => g.id !== id) };
-        }),
-
-      cycleStatus: (id) =>
+      removeGuest: (id) => {
+        const state = get();
+        const guest = state.guests.find((g) => g.id === id);
+        if (!guest || guest.coupleSlot !== null) return;
+        posthog.capture('guest_removed', { guest_id: id });
         set((state) => ({
-          guests: state.guests.map((guest) => {
-            if (guest.id !== id) return guest;
-            const order: RsvpStatus[] = ['waiting', 'attending'];
-            const currentIndex = order.indexOf(guest.status);
-            const nextStatus = order[(currentIndex + 1) % order.length];
-            return { ...guest, status: nextStatus };
-          }),
-        })),
+          guests: state.guests.filter((g) => g.id !== id),
+        }));
+      },
+
+      cycleStatus: (id) => {
+        const guest = get().guests.find((g) => g.id === id);
+        if (!guest) return;
+        const order: RsvpStatus[] = ['waiting', 'attending'];
+        const currentIndex = order.indexOf(guest.status);
+        const nextStatus = order[(currentIndex + 1) % order.length];
+        posthog.capture('rsvp_changed', { status: nextStatus });
+        set((state) => ({
+          guests: state.guests.map((guest) =>
+            guest.id === id ? { ...guest, status: nextStatus } : guest,
+          ),
+        }));
+      },
 
       addGroup: (name) => {
         const id = generateId();
@@ -189,6 +202,10 @@ export const useGuestsStore = create<GuestsState>()(
           menu: 'unset',
           coupleSlot: null,
         }));
+
+        if (newGuests.length > 0) {
+          posthog.capture('guest_added', { source: 'import', count: newGuests.length });
+        }
 
         set((state) => ({
           guests: [...state.guests, ...newGuests],

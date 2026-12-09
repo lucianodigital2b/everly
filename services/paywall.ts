@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { router } from 'expo-router';
+import { AF_EVENTS } from './appsflyer';
 import { revenueCat } from './revenuecat';
 
 const PREMIUM_ENTITLEMENT_ID = 'premium';
@@ -90,6 +91,7 @@ export function setPaywallMounted(mounted: boolean): void {
 export async function presentPaywall(mode: 'hard' | 'soft' = 'soft'): Promise<void> {
   if (paywallMounted || Date.now() - paywallClaimedAt < 2000) return;
   paywallClaimedAt = Date.now();
+  AF_EVENTS.initiateCheckout();
   router.push({ pathname: '/paywall', params: { mode } });
 }
 
