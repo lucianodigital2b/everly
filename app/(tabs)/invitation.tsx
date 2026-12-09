@@ -4,6 +4,7 @@ import {
   Animated,
   Image,
   ImageBackground,
+  Keyboard,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -18,39 +19,39 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { BackButton } from '../components/BackButton';
-import { colors } from '../constants/colors';
-import { typography } from '../constants/typography';
-import { VIBE_COLORS } from '../data/weddingVibe';
+import { colors } from '../../constants/colors';
+import { TAB_BAR_CLEARANCE } from '../../constants/tabBar';
+import { typography } from '../../constants/typography';
+import { VIBE_COLORS } from '../../data/weddingVibe';
 import {
   themeForColor,
   useInvitationStore,
   type InvitationTheme,
-} from '../zustand/invitation';
-import { usePlannerStore } from '../zustand/planner';
-import { saveInvitation } from '../services/invitation';
+} from '../../zustand/invitation';
+import { usePlannerStore } from '../../zustand/planner';
+import { saveInvitation } from '../../services/invitation';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { Check } from 'lucide-react-native';
-import { t } from '../i18n';
+import { t } from '../../i18n';
 
 const TEMPLATE_ORDER: InvitationTheme[] = ['rose', 'burgundy', 'ivory'];
 
 const ENVELOPES: Record<InvitationTheme, ImageSourcePropType> = {
-  rose: require('../assets/invite/env_rose.jpg') as ImageSourcePropType,
-  burgundy: require('../assets/invite/env_burgundy.jpg') as ImageSourcePropType,
-  ivory: require('../assets/invite/env_ivory.jpg') as ImageSourcePropType,
+  rose: require('../../assets/invite/env_rose.jpg') as ImageSourcePropType,
+  burgundy: require('../../assets/invite/env_burgundy.jpg') as ImageSourcePropType,
+  ivory: require('../../assets/invite/env_ivory.jpg') as ImageSourcePropType,
 };
 
 const SEALS: Record<InvitationTheme, ImageSourcePropType> = {
-  rose: require('../assets/invite/seal_burgundy.png') as ImageSourcePropType,
-  burgundy: require('../assets/invite/seal_ivory.png') as ImageSourcePropType,
-  ivory: require('../assets/invite/seal_ivory.png') as ImageSourcePropType,
+  rose: require('../../assets/invite/seal_burgundy.png') as ImageSourcePropType,
+  burgundy: require('../../assets/invite/seal_ivory.png') as ImageSourcePropType,
+  ivory: require('../../assets/invite/seal_ivory.png') as ImageSourcePropType,
 };
 
 const HEROES: Record<InvitationTheme, ImageSourcePropType> = {
-  rose: require('../assets/invite/hero_rose.jpg') as ImageSourcePropType,
-  burgundy: require('../assets/invite/hero_burgundy.jpg') as ImageSourcePropType,
-  ivory: require('../assets/invite/hero_ivory.jpg') as ImageSourcePropType,
+  rose: require('../../assets/invite/hero_rose.jpg') as ImageSourcePropType,
+  burgundy: require('../../assets/invite/hero_burgundy.jpg') as ImageSourcePropType,
+  ivory: require('../../assets/invite/hero_ivory.jpg') as ImageSourcePropType,
 };
 
 const HERO_TEXT_COLORS: Record<InvitationTheme, string> = {
@@ -95,6 +96,20 @@ function InvitationScreen() {
 
   const [timePickerIndex, setTimePickerIndex] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+
+  // The action bar sits above the tab bar; with the keyboard up it drops to
+  // the keyboard's edge instead of floating a tab bar's height above it.
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const show = Keyboard.addListener(showEvent, () => setKeyboardOpen(true));
+    const hide = Keyboard.addListener(hideEvent, () => setKeyboardOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
   const [showError, setShowError] = useState(false);
 
   const previewOpacity = useRef(new Animated.Value(1)).current;
@@ -234,15 +249,13 @@ function InvitationScreen() {
     >
       <View style={styles.container}>
         <View style={[styles.topBar, { paddingTop: insets.top + 8 }]}>
-          <BackButton fallback="/(tabs)/plan" />
           <Text style={styles.title}>{t('invitation.title')}</Text>
-          <View style={styles.topBarRight} />
         </View>
 
         <ScrollView
           contentContainerStyle={[
             styles.content,
-            { paddingBottom: insets.bottom + 200 },
+            { paddingBottom: insets.bottom + TAB_BAR_CLEARANCE + 170 },
           ]}
           keyboardShouldPersistTaps="handled"
         >
@@ -515,7 +528,7 @@ function InvitationScreen() {
         <View
           style={[
             styles.bottomBar,
-            { paddingBottom: Math.max(insets.bottom, 12) + 12 },
+            { paddingBottom: keyboardOpen ? 12 : insets.bottom + TAB_BAR_CLEARANCE + 12 },
           ]}
         >
           {!hasNames ? (
@@ -584,13 +597,10 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     textAlign: 'center',
+    paddingVertical: 10,
     fontFamily: typography.fonts.title,
     fontSize: typography.sizes.h3,
     color: colors.textPrimary,
-  },
-  topBarRight: {
-    width: 44,
-    height: 44,
   },
   content: {
     paddingHorizontal: 20,

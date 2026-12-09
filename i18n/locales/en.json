@@ -150,11 +150,7 @@
       "title": "Reset plan?",
       "message": "This will erase all planning progress and details."
     },
-    "reset": "Reset plan",
-    "invitationCard": {
-      "title": "Digital invitation",
-      "subtitle": "Pick a template and send the link"
-    }
+    "reset": "Reset plan"
   },
   "task": {
     "headerTitle": "Task",

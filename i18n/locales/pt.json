@@ -150,11 +150,7 @@
       "title": "Redefinir plano?",
       "message": "Isso apagará todo o progresso e detalhes do planejamento."
     },
-    "reset": "Redefinir plano",
-    "invitationCard": {
-      "title": "Convite digital",
-      "subtitle": "Escolha o modelo e mande o link"
-    }
+    "reset": "Redefinir plano"
   },
   "task": {
     "headerTitle": "Tarefa",

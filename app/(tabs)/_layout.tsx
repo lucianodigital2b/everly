@@ -4,7 +4,7 @@ import type { TabTriggerSlotProps } from "expo-router/ui";
 import { View, Pressable, StyleSheet, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { Home, Plus, Settings, CalendarHeart, Images, LayoutGrid } from "lucide-react-native";
+import { Home, Plus, Settings, CalendarHeart, Images, LayoutGrid, MailOpen } from "lucide-react-native";
 import { forwardRef, useCallback, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Screen } from "react-native-screens";
 import Animated, {
@@ -91,7 +91,7 @@ function TabScene({
 // A single nav slot inside the glass pill. Active → gold gradient circle.
 const NavSlot = forwardRef<
   View,
-  TabTriggerSlotProps & { icon: "home" | "plan" | "seating" | "albums" | "settings" }
+  TabTriggerSlotProps & { icon: "home" | "plan" | "seating" | "invitation" | "albums" | "settings" }
 >(({ isFocused, onPress, icon }, ref) => {
   const Icon =
     icon === "home"
@@ -100,9 +100,11 @@ const NavSlot = forwardRef<
         ? CalendarHeart
         : icon === "seating"
           ? LayoutGrid
-          : icon === "albums"
-            ? Images
-            : Settings;
+          : icon === "invitation"
+            ? MailOpen
+              : icon === "albums"
+              ? Images
+              : Settings;
   return (
     <Pressable
       ref={ref}
@@ -110,7 +112,8 @@ const NavSlot = forwardRef<
       style={[
         styles.slot,
         icon === "home" && styles.slotFirst,
-        (icon === "plan" || icon === "seating" || icon === "albums") && styles.slotMiddle,
+        (icon === "plan" || icon === "seating" || icon === "invitation" || icon === "albums") &&
+          styles.slotMiddle,
         icon === "settings" && styles.slotLast,
       ]}
     >
@@ -121,10 +124,10 @@ const NavSlot = forwardRef<
           end={{ x: 0.9, y: 1 }}
           style={styles.slotActive}
         >
-          <Icon size={22} color="#2E2429" strokeWidth={2.2} />
+          <Icon size={21} color="#2E2429" strokeWidth={2.2} />
         </LinearGradient>
       ) : (
-        <Icon size={23} color={colors.textPrimary} strokeWidth={2} />
+        <Icon size={22} color={colors.textPrimary} strokeWidth={2} />
       )}
     </Pressable>
   );
@@ -214,6 +217,9 @@ export default function TabLayout() {
         <TabTrigger name="seating" href="/(tabs)/seating" asChild>
           <NavSlot icon="seating" />
         </TabTrigger>
+        <TabTrigger name="invitation" href="/(tabs)/invitation" asChild>
+          <NavSlot icon="invitation" />
+        </TabTrigger>
         <TabTrigger name="albums" href="/(tabs)/albums" asChild>
           <NavSlot icon="albums" />
         </TabTrigger>
@@ -246,8 +252,10 @@ const LIFT = {
 
 const SLOT = TAB_SLOT;
 const PILL_PAD = TAB_PILL_PAD;
-const SLOT_GAP = 4;
-const NAV_SLOTS = 5; // home, plan, seating, albums, settings
+const SLOT_GAP = 2;
+// home, plan, seating, invitation, albums, settings. Six slots of 42 plus the
+// create circle come to 342 pt, which still fits a 375 pt iPhone.
+const NAV_SLOTS = 6;
 const PILL_W = PILL_PAD * 2 + SLOT * NAV_SLOTS + SLOT_GAP * (NAV_SLOTS - 1);
 const PILL_H = TAB_PILL_H;
 
@@ -295,9 +303,9 @@ const styles = StyleSheet.create({
   slotMiddle: { marginHorizontal: SLOT_GAP / 2 },
   slotLast: { marginLeft: SLOT_GAP / 2, marginRight: PILL_PAD },
   slotActive: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: SLOT,
+    height: SLOT,
+    borderRadius: SLOT / 2,
     justifyContent: "center",
     alignItems: "center",
     shadowColor: colors.accentDeep,

@@ -44,7 +44,6 @@ import {
   Sparkles,
   Plane,
   CalendarDays,
-  MailOpen,
   Heart,
   User,
   ClipboardList,
@@ -1288,19 +1287,6 @@ function PlanView({ onEdit }: { onEdit: () => void }) {
         <ChevronRight size={18} color={colors.textTertiary} />
       </Pressable>
 
-      {/* Digital invitation */}
-      <Pressable style={styles.timelineCard} onPress={() => router.push('/invitation')}>
-        <View style={styles.timelineIcon}>
-          <MailOpen size={20} color={colors.accentDeep} />
-        </View>
-        <View style={styles.timelineCopy}>
-          <Text style={styles.timelineTitle}>{t('plan.invitationCard.title')}</Text>
-          <Text style={styles.timelineSubtitle}>
-            {t('plan.invitationCard.subtitle')}
-          </Text>
-        </View>
-        <ChevronRight size={18} color={colors.textTertiary} />
-      </Pressable>
 
       {/* Phases */}
       <LayoutAnimationConfig skipEntering>
