@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -14,6 +15,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PressableScale } from '../../components/home/PressableScale';
 import { t, LOCALE_TAG } from '../../i18n';
+import { TAB_BAR_CLEARANCE } from '../../constants/tabBar';
 import { TaskCheck } from '../../components/TaskCheck';
 import Animated, {
   Easing,
@@ -42,6 +44,7 @@ import {
   Sparkles,
   Plane,
   CalendarDays,
+  MailOpen,
   Heart,
   User,
   ClipboardList,
@@ -82,6 +85,7 @@ import { presentPaywallIfNotSubscribed } from '../../services/paywall';
 import { revenueCat } from '../../services/revenuecat';
 import { SourceLogo } from '../../components/SourceLogo';
 import { DreamNotifications } from '../../components/DreamNotifications';
+import { PlanBuilding } from '../../components/plan/PlanBuilding';
 import { usePostHog } from 'posthog-react-native';
 
 // "How did you hear about Everly?" (ob_source in PostHog and RevenueCat).
@@ -241,10 +245,21 @@ function SetupWizard() {
   const [notSure, setNotSure] = useState(false);
   const [bookedIds, setBookedIds] = useState<string[]>([]);
   const [building, setBuilding] = useState(false);
-  const [checks, setChecks] = useState<number[]>([]);
   const [vibe, setVibeDraft] = useState<Vibe>(store.vibe ?? EMPTY_VIBE);
   const [source, setSource] = useState<string | null>(null);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const posthog = usePostHog();
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const show = Keyboard.addListener(showEvent, () => setKeyboardOpen(true));
+    const hide = Keyboard.addListener(hideEvent, () => setKeyboardOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
   const pickVibe = (field: VibeField, id: string) =>
     setVibeDraft((prev) => ({ ...prev, [field]: prev[field] === id ? null : id }));
 
@@ -282,15 +297,21 @@ function SetupWizard() {
   const buildingLines = useMemo(() => {
     const names = `${partnerA.trim()} & ${partnerB.trim()}`;
     return [
+      t('plan.building.readingAnswers'),
       t('plan.building.mappingTasks', { count: PLAN_TASKS.length }),
+      t('plan.building.buildingTimeline'),
       budget !== null
         ? t('plan.building.splittingBudget')
         : t('plan.building.settingUpBudget'),
       t('plan.building.creatingGuestGroups', { names }),
       t('plan.building.markingBooked'),
       ...(vibe.color || vibe.style ? [t('plan.building.savingVibe')] : []),
+      t('plan.building.designingInvite'),
     ];
   }, [budget, partnerA, partnerB, vibe.color, vibe.style]);
+
+  // Real task titles spin past between the steps, like a slot reel.
+  const buildingFillers = useMemo(() => PLAN_TASKS.map((task) => task.title), []);
 
   const handleConfirmDate = (selected: Date) => {
     setShowDatePicker(false);
@@ -411,59 +432,35 @@ function SetupWizard() {
   };
 
   const startBuild = () => {
+    Keyboard.dismiss();
     setBuilding(true);
+  };
 
-    const stepDelay = 370;
-    buildingLines.forEach((_, index) => {
-      setTimeout(() => {
-        setChecks((prev) => [...prev, index]);
-      }, index * stepDelay);
-    });
-
-    setTimeout(() => {
-      commitWizard();
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      // End of onboarding: the soft paywall (closable), once, right after the
-      // plan is built. Subscribers and builds without RevenueCat skip it.
-      presentPaywallIfNotSubscribed('soft');
-    }, buildingLines.length * stepDelay + 250);
+  const finishBuild = () => {
+    commitWizard();
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    // End of onboarding: the soft paywall (closable), once, right after the
+    // plan is built. Subscribers and builds without RevenueCat skip it.
+    presentPaywallIfNotSubscribed('soft');
   };
 
   if (building) {
     return (
-      <View
-        style={[
-          styles.container,
-          styles.buildingContainer,
-          { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 80 },
-        ]}
-      >
-        <Text style={styles.setupTitle}>{t('plan.building.title')}</Text>
-
-        {buildingLines.map((line, index) => {
-          const checked = checks.includes(index);
-          return (
-            <View key={line} style={styles.buildingRow}>
-              <View
-                style={[
-                  styles.buildingCheck,
-                  checked && styles.buildingCheckDone,
-                ]}
-              >
-                {checked && <Check size={16} color={colors.white} strokeWidth={3} />}
-              </View>
-              <Text
-                style={[
-                  styles.buildingLine,
-                  checked && styles.buildingLineDone,
-                ]}
-              >
-                {line}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
+      <PlanBuilding
+        steps={buildingLines}
+        fillers={buildingFillers}
+        invite={{
+          partnerA: partnerA.trim(),
+          partnerB: partnerB.trim(),
+          dateISO: date,
+          dateEstimated,
+          colorId: vibe.color,
+          styleId: vibe.style,
+          seasonId: vibe.season,
+          typeLabel: WEDDING_TYPE_OPTIONS.find((o) => o.id === weddingType)?.label ?? null,
+        }}
+        onDone={finishBuild}
+      />
     );
   }
 
@@ -471,13 +468,12 @@ function SetupWizard() {
     <KeyboardAvoidingView
       style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={insets.top + 64}
     >
       <ScrollView
         style={styles.container}
         contentContainerStyle={[
           styles.content,
-          { flexGrow: 1, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 120 },
+          { flexGrow: 1, paddingTop: insets.top + 12, paddingBottom: 8 },
         ]}
         keyboardShouldPersistTaps="handled"
       >
@@ -884,9 +880,25 @@ function SetupWizard() {
         )}
 
         </View>
+      </ScrollView>
 
+      {/* Pinned above the nav pill, so a long step (e.g. "how did you find
+          Everly?") never pushes the CTA under the bar. With the keyboard up the
+          bar is covered, so the footer only needs to clear the keyboard. */}
+      <View
+        style={[
+          styles.wizardFooter,
+          {
+            paddingBottom: keyboardOpen ? 12 : insets.bottom + TAB_BAR_CLEARANCE + 12,
+          },
+        ]}
+      >
         <Pressable
-          style={[styles.primaryButton, !valid && styles.primaryButtonDisabled]}
+          style={[
+            styles.primaryButton,
+            styles.wizardFooterButton,
+            !valid && styles.primaryButtonDisabled,
+          ]}
           onPress={step < WIZARD_STEPS.length - 1 ? () => setStep((prev) => prev + 1) : startBuild}
           disabled={!valid}
         >
@@ -896,7 +908,7 @@ function SetupWizard() {
               : t('plan.wizard.buildMyPlan')}
           </Text>
         </Pressable>
-      </ScrollView>
+      </View>
     </KeyboardAvoidingView>
   );
 }
@@ -1276,6 +1288,20 @@ function PlanView({ onEdit }: { onEdit: () => void }) {
         <ChevronRight size={18} color={colors.textTertiary} />
       </Pressable>
 
+      {/* Digital invitation */}
+      <Pressable style={styles.timelineCard} onPress={() => router.push('/invitation')}>
+        <View style={styles.timelineIcon}>
+          <MailOpen size={20} color={colors.accentDeep} />
+        </View>
+        <View style={styles.timelineCopy}>
+          <Text style={styles.timelineTitle}>{t('plan.invitationCard.title')}</Text>
+          <Text style={styles.timelineSubtitle}>
+            {t('plan.invitationCard.subtitle')}
+          </Text>
+        </View>
+        <ChevronRight size={18} color={colors.textTertiary} />
+      </Pressable>
+
       {/* Phases */}
       <LayoutAnimationConfig skipEntering>
       <View style={styles.phases}>
@@ -1642,6 +1668,14 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     paddingVertical: 16,
+  },
+  wizardFooter: {
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    backgroundColor: colors.backgroundPrimary,
+  },
+  wizardFooterButton: {
+    marginTop: 0,
   },
   setup: {
     gap: 16,
@@ -2015,38 +2049,6 @@ const styles = StyleSheet.create({
     fontFamily: typography.fonts.medium,
     fontSize: typography.sizes.body,
     color: colors.accentDeep,
-  },
-  buildingContainer: {
-    paddingHorizontal: 20,
-    gap: 18,
-  },
-  buildingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  buildingCheck: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: colors.textTertiary,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  buildingCheckDone: {
-    backgroundColor: colors.accentDeep,
-    borderColor: colors.accentDeep,
-  },
-  buildingLine: {
-    flex: 1,
-    fontFamily: typography.fonts.regular,
-    fontSize: typography.sizes.body,
-    color: colors.textSecondary,
-  },
-  buildingLineDone: {
-    color: colors.textPrimary,
-    fontFamily: typography.fonts.semibold,
   },
   // Plan
   plan: {

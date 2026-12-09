@@ -42,7 +42,8 @@ import {
   whatsappUrl,
   type Guest,
   type RsvpStatus,
-} from '../zustand/guests';
+} from '../zustand/guests';
+import { getInvitationLink } from '../services/invitation';
 import { PremiumOnly } from '../components/paywall/PremiumOnly';
 import { t } from '../i18n';
 
@@ -405,12 +406,13 @@ function GuestsScreen() {
                 !item.coupleSlot ? (
                   <Pressable
                     style={styles.whatsappIcon}
-                    onPress={() => {
+                    onPress={async () => {
                       void Haptics.selectionAsync();
+                      const link = await getInvitationLink();
                       Linking.openURL(
                         whatsappUrl(
                           item.phone!,
-                          rsvpMessage(item.name, coupleTitle, weddingDate),
+                          rsvpMessage(item.name, coupleTitle, weddingDate, link),
                         ),
                       );
                     }}

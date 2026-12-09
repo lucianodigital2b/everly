@@ -49,6 +49,22 @@ export function getPremiumPackages(): Promise<any[]> {
   return revenueCat.getPremiumPackages();
 }
 
+/**
+ * The annual package offered when someone closes the soft paywall: the
+ * `premium_exit` offering in RevenueCat (annual with a free trial, full
+ * price). Null when the offering does not exist, so the exit offer stays off.
+ */
+export async function getExitOfferPackage(): Promise<any | null> {
+  if (!isPurchasesConfigured()) return null;
+  try {
+    const offerings: any = await revenueCat.getOfferings();
+    const pkgs: any[] = offerings?.all?.premium_exit?.availablePackages ?? [];
+    return pkgs.find((p) => p.packageType === 'ANNUAL') ?? pkgs[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Purchases the given subscription package. */
 export async function purchasePackage(pkg: any) {
   if (!isPurchasesConfigured()) {

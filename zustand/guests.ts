@@ -379,6 +379,7 @@ export function rsvpMessage(
   guestName: string,
   coupleTitle: string,
   weddingISO: string | null,
+  inviteLink?: string | null,
 ): string {
   const weddingDate = weddingISO
     ? (() => {
@@ -395,6 +396,14 @@ export function rsvpMessage(
       })
     : t('guestsData.rsvpDateFallback');
 
+  if (inviteLink) {
+    return t('guestsData.rsvpMessageWithLink', {
+      guestName,
+      coupleTitle,
+      dateText,
+      link: inviteLink,
+    });
+  }
   return t('guestsData.rsvpMessage', { guestName, coupleTitle, dateText });
 }
 

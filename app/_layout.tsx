@@ -30,6 +30,8 @@ import { appsFlyerService } from "../services/appsflyer";
 import { useAppleCredentialWatch } from "../hooks/useAppleCredentialWatch";
 import { useWidgetSync } from "../hooks/useWidgetSync";
 import { startPaymentReminderSync } from "../services/paymentReminders";
+import { pruneOrphanReceipts } from "../services/receipts";
+import { referencedReceiptFiles, useBudgetStore } from "../zustand/budget";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 import ThemeProvider from "../components/ThemeProvider";
@@ -90,6 +92,19 @@ export default function RootLayout() {
       stopSync();
       sub.remove();
     };
+  }, []);
+
+  // Receipt files nothing points to any more (removed in the editor, expense
+  // deleted, or attached and never saved) are deleted once per launch, after the
+  // budget is back from storage.
+  useEffect(() => {
+    const prune = () =>
+      pruneOrphanReceipts(referencedReceiptFiles(useBudgetStore.getState().expenses));
+    if (useBudgetStore.persist.hasHydrated()) {
+      prune();
+      return;
+    }
+    return useBudgetStore.persist.onFinishHydration(prune);
   }, []);
 
   // Identify the signed-in account to RevenueCat as soon as it is known, not

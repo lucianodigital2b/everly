@@ -26,6 +26,9 @@ import {
   type Installment,
 } from '../zustand/budget';
 import { askPaymentReminderPermission } from '../services/paymentReminders';
+import { pickReceipt, type Receipt } from '../services/receipts';
+import { ReceiptStrip } from '../components/budget/ReceiptStrip';
+import { Paperclip } from 'lucide-react-native';
 
 import { t, LOCALE_TAG } from '../i18n';
 import { PremiumOnly } from '../components/paywall/PremiumOnly';
@@ -97,6 +100,8 @@ function ExpenseEditScreen() {
   const [previousInstallments, setPreviousInstallments] = useState<Installment[]>(
     existing?.installments ?? [],
   );
+  // Receipts of a single-payment expense (each installment carries its own).
+  const [receipts, setReceipts] = useState<Receipt[]>(existing?.receipts ?? []);
 
   useEffect(() => {
     if (existing) {
@@ -111,6 +116,7 @@ function ExpenseEditScreen() {
       );
       setFirstDue(existing.installments?.[0]?.dueDate ?? existing.dueDate ?? null);
       setPreviousInstallments(existing.installments ?? []);
+      setReceipts(existing.receipts ?? []);
     } else {
       setLabel(labelParam ?? '');
       setCategoryId(
@@ -125,6 +131,7 @@ function ExpenseEditScreen() {
       setInstallmentCount('');
       setFirstDue(null);
       setPreviousInstallments([]);
+      setReceipts([]);
     }
   }, [existing, preselectedCategoryId, categories, labelParam]);
 
@@ -142,13 +149,49 @@ function ExpenseEditScreen() {
   const paidInstallments = installments?.filter((i) => i.paid).length ?? 0;
   const splitIncomplete = split && !installments;
 
+  // Changes one installment. The tail beyond the current count is kept, so
+  // typing a smaller count and then a bigger one doesn't lose paid flags or
+  // receipts further down the list.
+  const patchInstallment = (index: number, patch: (inst: Installment) => Installment) => {
+    if (!installments || !firstDue) return;
+    // Rebuilt from the latest state: a receipt arrives after the picker closes,
+    // and the memoized list may be stale by then.
+    setPreviousInstallments((prev) => {
+      const current = buildInstallments(parsedEstimatedValue, parsedCount, firstDue, prev);
+      const next = current.map((inst, i) => (i === index ? patch(inst) : inst));
+      return [...next, ...prev.slice(next.length)];
+    });
+  };
+
   const toggleInstallment = (index: number) => {
-    if (!installments) return;
-    const next = installments.map((inst, i) =>
-      i === index ? { ...inst, paid: !inst.paid } : inst,
-    );
-    setPreviousInstallments(next);
+    patchInstallment(index, (inst) => ({ ...inst, paid: !inst.paid }));
     void Haptics.selectionAsync();
+  };
+
+  // A receipt is proof the installment was paid, so attaching one also checks it.
+  const addInstallmentReceipt = async (index: number) => {
+    const receipt = await pickReceipt();
+    if (!receipt) return;
+    patchInstallment(index, (inst) => ({
+      ...inst,
+      paid: true,
+      receipts: [...(inst.receipts ?? []), receipt],
+    }));
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  };
+
+  const removeInstallmentReceipt = (index: number, receiptId: string) => {
+    patchInstallment(index, (inst) => ({
+      ...inst,
+      receipts: (inst.receipts ?? []).filter((r) => r.id !== receiptId),
+    }));
+  };
+
+  const addReceipt = async () => {
+    const receipt = await pickReceipt();
+    if (!receipt) return;
+    setReceipts((list) => [...list, receipt]);
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   };
 
   const handleSave = () => {
@@ -160,14 +203,36 @@ function ExpenseEditScreen() {
     // Split: the installments decide paid and dueDate (normalizeExpense). Turning
     // the split off keeps what was paid so far and the next due date, because the
     // hidden paid/due fields were loaded with those synced values.
-    const common = installments
+    // Receipts are never dropped when the shape changes: switching to installments
+    // moves the single-payment receipts to the 1st one, receipts of installments
+    // cut by a smaller count go to the last one, and switching back to a single
+    // payment gathers every installment's receipts.
+    const splitInstallments = installments
+      ? (() => {
+          const dropped = previousInstallments
+            .slice(installments.length)
+            .flatMap((i) => i.receipts ?? []);
+          const last = installments.length - 1;
+          return installments.map((inst, i) => ({
+            ...inst,
+            receipts: [
+              ...(i === 0 ? receipts : []),
+              ...(inst.receipts ?? []),
+              ...(i === last ? dropped : []),
+            ],
+          }));
+        })()
+      : null;
+
+    const common = splitInstallments
       ? {
           label: trimmedLabel,
           categoryId,
           estimated: parsedEstimated,
           paid: 0,
           dueDate: null,
-          installments,
+          installments: splitInstallments,
+          receipts: [],
         }
       : {
           label: trimmedLabel,
@@ -176,6 +241,7 @@ function ExpenseEditScreen() {
           paid: parsedPaid,
           dueDate,
           installments: null,
+          receipts: [...receipts, ...previousInstallments.flatMap((i) => i.receipts ?? [])],
         };
 
     if (id) {
@@ -341,8 +407,8 @@ function ExpenseEditScreen() {
                     })}
                   </Text>
                   {installments.map((inst, index) => (
+                    <View key={inst.id} style={styles.installmentItem}>
                     <Pressable
-                      key={inst.id}
                       style={styles.installmentRow}
                       onPress={() => toggleInstallment(index)}
                       hitSlop={4}
@@ -360,7 +426,35 @@ function ExpenseEditScreen() {
                       <Text style={[styles.installmentAmount, inst.paid && styles.installmentPaidText]}>
                         {formatUsd(inst.amount)}
                       </Text>
+                      <Pressable
+                        style={[
+                          styles.clipButton,
+                          !!inst.receipts?.length && styles.clipButtonOn,
+                        ]}
+                        hitSlop={6}
+                        onPress={(event) => {
+                          event.stopPropagation?.();
+                          void addInstallmentReceipt(index);
+                        }}
+                        accessibilityLabel={t('receipts.addTitle')}
+                      >
+                        <Paperclip
+                          size={15}
+                          color={inst.receipts?.length ? colors.accentDeep : colors.textSecondary}
+                        />
+                      </Pressable>
                     </Pressable>
+                    {inst.receipts?.length ? (
+                      <View style={styles.installmentReceipts}>
+                        <ReceiptStrip
+                          compact
+                          receipts={inst.receipts}
+                          onAdd={() => void addInstallmentReceipt(index)}
+                          onRemove={(receiptId) => removeInstallmentReceipt(index, receiptId)}
+                        />
+                      </View>
+                    ) : null}
+                    </View>
                   ))}
                   <Text style={styles.installmentHint}>{t('expenseEdit.installmentHint')}</Text>
                 </View>
@@ -407,6 +501,25 @@ function ExpenseEditScreen() {
                   </Pressable>
                 ) : null}
               </Pressable>
+            </View>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.fieldLabel}>{t('receipts.sectionTitle')}</Text>
+              {receipts.length ? (
+                <ReceiptStrip
+                  receipts={receipts}
+                  onAdd={() => void addReceipt()}
+                  onRemove={(receiptId) =>
+                    setReceipts((list) => list.filter((r) => r.id !== receiptId))
+                  }
+                />
+              ) : (
+                <Pressable style={styles.addReceiptButton} onPress={() => void addReceipt()}>
+                  <Paperclip size={16} color={colors.accentDeep} />
+                  <Text style={styles.addReceiptText}>{t('receipts.addButton')}</Text>
+                </Pressable>
+              )}
+              <Text style={styles.receiptCaption}>{t('receipts.caption')}</Text>
             </View>
             </>
           )}
@@ -655,13 +768,51 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     paddingVertical: 8,
   },
+  installmentItem: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
   installmentRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingVertical: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
+  },
+  installmentReceipts: {
+    paddingLeft: 36,
+    paddingBottom: 10,
+  },
+  clipButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface2,
+  },
+  clipButtonOn: {
+    backgroundColor: colors.accentBright,
+  },
+  addReceiptButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: 16,
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.accentDeep,
+  },
+  addReceiptText: {
+    fontFamily: typography.fonts.semibold,
+    fontSize: typography.sizes.body,
+    color: colors.accentDeep,
+  },
+  receiptCaption: {
+    fontFamily: typography.fonts.regular,
+    fontSize: typography.sizes.caption,
+    color: colors.textSecondary,
   },
   checkCircle: {
     width: 24,

@@ -50,6 +50,7 @@ import { Button } from '../components/Button';
 import { colors as Colors } from '../constants/colors';
 import { typography } from '../constants/typography';
 import {
+  getExitOfferPackage,
   getPremiumPackages,
   purchasePackage,
   restorePremiumPurchases,
@@ -61,6 +62,8 @@ import { PaywallPlans } from '../components/paywall/PaywallPlans';
 import { PaywallLinks } from '../components/paywall/PaywallLinks';
 import { NoPaymentDue } from '../components/paywall/NoPaymentDue';
 import { PriceLine } from '../components/paywall/PriceLine';
+import { ExitOffer } from '../components/paywall/ExitOffer';
+import { usePostHog } from 'posthog-react-native';
 import { scheduleTrialReminder } from '../services/trialReminder';
 import { t, LOCALE_TAG } from '../i18n';
 
@@ -106,6 +109,14 @@ export default function PaywallScreen() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState<null | 'purchase' | 'restore'>(null);
   const loadAttempt = useRef(0);
+  const posthog = usePostHog();
+
+  // Exit offer: the annual plan with a free trial, shown once per visit when
+  // the soft paywall is closed. Off unless the `premium_exit` offering exists,
+  // has a trial, and the main annual plan has none (see `exitOfferReady`).
+  const [exitPkg, setExitPkg] = useState<PurchasesPackage | null>(null);
+  const [exitOfferOpen, setExitOfferOpen] = useState(false);
+  const exitOfferShown = useRef(false);
 
   useEffect(() => {
     setPaywallMounted(true);
@@ -117,6 +128,15 @@ export default function PaywallScreen() {
     if (!hard) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
     return () => sub.remove();
+  }, [hard]);
+
+  useEffect(() => {
+    if (hard) return;
+    let cancelled = false;
+    getExitOfferPackage().then((pkg) => {
+      if (!cancelled) setExitPkg(pkg);
+    });
+    return () => { cancelled = true; };
   }, [hard]);
 
   useEffect(() => {
@@ -190,6 +210,34 @@ export default function PaywallScreen() {
     packages?.find((p) => p.packageType === PACKAGE_TYPE.ANNUAL) ?? null;
   const annualTrial = annual ? trialDays(annual) : null;
   const selectedTrial = selected ? trialDays(selected) : null;
+  const exitTrial = exitPkg ? trialDays(exitPkg) : null;
+  const exitOfferReady =
+    !hard && !!exitPkg && !!exitTrial && !!annual && !annualTrial;
+
+  /** Leaves the soft paywall, showing the exit offer first (once per visit). */
+  function handleClose() {
+    if (exitOfferReady && !exitOfferShown.current) {
+      exitOfferShown.current = true;
+      setExitOfferOpen(true);
+      posthog?.capture('paywall_exit_offer_shown', {
+        product: exitPkg?.product.identifier,
+        trial_days: exitTrial,
+      });
+      return;
+    }
+    if (exitOfferOpen) posthog?.capture('paywall_exit_offer_dismissed');
+    router.back();
+  }
+
+  // Soft mode on Android: back goes through the same close path.
+  useEffect(() => {
+    if (hard) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      handleClose();
+      return true;
+    });
+    return () => sub.remove();
+  });
 
   useEffect(() => {
     if (packages && step === 1 && !selectedTrial) setStep(2);
@@ -200,19 +248,26 @@ export default function PaywallScreen() {
     router.back();
   }
 
-  async function handlePurchase() {
-    if (!selected || busy) return;
+  async function handlePurchase(pkg: PurchasesPackage | null = selected) {
+    if (!pkg || busy) return;
+    const pkgTrial = trialDays(pkg);
+    const fromExit = pkg === exitPkg;
     setBusy('purchase');
     try {
       // services/revenuecat.ts never throws: a failure comes back as `error`.
-      const result: any = await purchasePackage(selected);
+      const result: any = await purchasePackage(pkg);
       const entitled = !!result?.customerInfo?.entitlements?.active?.['premium'];
       if (entitled) {
-        if (selectedTrial) {
+        if (fromExit) {
+          posthog?.capture('paywall_exit_offer_converted', {
+            product: pkg.product.identifier,
+          });
+        }
+        if (pkgTrial) {
           // The reminder the timeline promised. Fire and forget.
           scheduleTrialReminder({
-            trialDays: selectedTrial,
-            price: selected.product.priceString,
+            trialDays: pkgTrial,
+            price: pkg.product.priceString,
           });
         }
         closeAfterSuccess();
@@ -382,7 +437,7 @@ export default function PaywallScreen() {
             </Pressable>
           ) : step !== 2 && !hard ? (
             <Pressable
-              onPress={() => router.back()}
+              onPress={handleClose}
               hitSlop={12}
               accessibilityRole="button"
               accessibilityLabel={t('paywall.close')}
@@ -411,7 +466,7 @@ export default function PaywallScreen() {
           ) : (
             !hard && (
               <Pressable
-                onPress={() => router.back()}
+                onPress={handleClose}
                 hitSlop={12}
                 accessibilityRole="button"
                 accessibilityLabel={t('paywall.close')}
@@ -509,6 +564,17 @@ export default function PaywallScreen() {
           />
         )}
       </View>
+
+      {exitOfferOpen && exitPkg && exitTrial ? (
+        <ExitOffer
+          pkg={exitPkg}
+          trialDays={exitTrial}
+          busy={busy}
+          onStart={() => handlePurchase(exitPkg)}
+          onClose={handleClose}
+          onRestore={handleRestore}
+        />
+      ) : null}
     </View>
   );
 }

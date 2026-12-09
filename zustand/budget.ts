@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { LANGUAGE, t } from '../i18n';
+import type { Receipt } from '../services/receipts';
 
 export type BudgetCategory = {
   id: string;
@@ -15,6 +16,8 @@ export type Installment = {
   amount: number;
   dueDate: string; // YYYY-MM-DD
   paid: boolean;
+  /** Proof of payment for this installment. Optional: older data has none. */
+  receipts?: Receipt[];
 };
 
 export type Expense = {
@@ -31,6 +34,8 @@ export type Expense = {
   // is the next unpaid one, kept in sync by normalizeExpense() so every screen
   // that only reads paid/dueDate keeps working.
   installments: Installment[] | null;
+  /** Proof of payment for a single-payment expense (installments carry their own). */
+  receipts?: Receipt[];
 };
 
 /** One payment the couple still owes: a whole expense or one installment. */
@@ -145,8 +150,8 @@ export const MAX_INSTALLMENTS = 48;
 /**
  * Splits `total` into `count` monthly installments starting on `firstDueDate`.
  * Whole amounts; the cents/remainder go on the first installment so the sum is
- * exactly the total. `previous` keeps ids and paid flags by position, so
- * changing the count or the date doesn't lose what was already paid.
+ * exactly the total. `previous` keeps ids, paid flags and receipts by position,
+ * so changing the count or the date doesn't lose what was already paid.
  */
 export function buildInstallments(
   total: number,
@@ -164,7 +169,28 @@ export function buildInstallments(
     amount: i === 0 ? base + remainder : base,
     dueDate: addMonthsISO(firstDueDate, i),
     paid: previous[i]?.paid ?? false,
+    receipts: previous[i]?.receipts ?? [],
   }));
+}
+
+/** Every receipt file the budget points to, to keep them when pruning. */
+export function referencedReceiptFiles(expenses: Expense[]): string[] {
+  const files: string[] = [];
+  for (const expense of expenses) {
+    for (const r of expense.receipts ?? []) files.push(r.file);
+    for (const inst of expense.installments ?? []) {
+      for (const r of inst.receipts ?? []) files.push(r.file);
+    }
+  }
+  return files;
+}
+
+/** How many receipts an expense has, across its installments. */
+export function receiptCount(expense: Expense): number {
+  return (
+    (expense.receipts?.length ?? 0) +
+    (expense.installments ?? []).reduce((sum, i) => sum + (i.receipts?.length ?? 0), 0)
+  );
 }
 
 /** Re-derives `paid` and `dueDate` from the installments, when there are any. */
@@ -276,6 +302,7 @@ type BudgetState = {
     dueDate?: string | null;
     taskId?: string | null;
     installments?: Installment[] | null;
+    receipts?: Receipt[];
   }) => string;
   updateExpense: (
     id: string,
@@ -310,6 +337,7 @@ export const useBudgetStore = create<BudgetState>()(
           dueDate: p.dueDate ?? null,
           taskId: p.taskId ?? null,
           installments: p.installments ?? null,
+          receipts: p.receipts ?? [],
         });
         set((state) => ({ expenses: [...state.expenses, expense] }));
         return id;

@@ -4,7 +4,7 @@ import type { TabTriggerSlotProps } from "expo-router/ui";
 import { View, Pressable, StyleSheet, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { Home, Plus, Settings, CalendarHeart, Images } from "lucide-react-native";
+import { Home, Plus, Settings, CalendarHeart, Images, LayoutGrid } from "lucide-react-native";
 import { forwardRef, useCallback, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Screen } from "react-native-screens";
 import Animated, {
@@ -15,6 +15,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { colors } from "../../constants/colors";
+import { TAB_BAR_GAP, TAB_PILL_H, TAB_PILL_PAD, TAB_SLOT } from "../../constants/tabBar";
 import { GlassSurface } from "../../components/GlassSurface";
 import { AssistantFab } from "../../components/AssistantFab";
 import { usePlannerStore } from "../../zustand/planner";
@@ -90,10 +91,18 @@ function TabScene({
 // A single nav slot inside the glass pill. Active → gold gradient circle.
 const NavSlot = forwardRef<
   View,
-  TabTriggerSlotProps & { icon: "home" | "plan" | "albums" | "settings" }
+  TabTriggerSlotProps & { icon: "home" | "plan" | "seating" | "albums" | "settings" }
 >(({ isFocused, onPress, icon }, ref) => {
   const Icon =
-    icon === "home" ? Home : icon === "plan" ? CalendarHeart : icon === "albums" ? Images : Settings;
+    icon === "home"
+      ? Home
+      : icon === "plan"
+        ? CalendarHeart
+        : icon === "seating"
+          ? LayoutGrid
+          : icon === "albums"
+            ? Images
+            : Settings;
   return (
     <Pressable
       ref={ref}
@@ -101,7 +110,7 @@ const NavSlot = forwardRef<
       style={[
         styles.slot,
         icon === "home" && styles.slotFirst,
-        (icon === "plan" || icon === "albums") && styles.slotMiddle,
+        (icon === "plan" || icon === "seating" || icon === "albums") && styles.slotMiddle,
         icon === "settings" && styles.slotLast,
       ]}
     >
@@ -135,11 +144,12 @@ const CreateButton = forwardRef<View, TabTriggerSlotProps>(({ onPress }, ref) =>
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   // The create wizard is a full-screen flow with its own back button and CTA —
-  // the nav pill only competes with them there. Hidden with `display: "none"`
-  // rather than unmounted: expo-router registers TabTriggers by walking
-  // TabList's children, so dropping them would silently kill navigation.
+  // the nav pill only competes with them there. Same for the seating map, which
+  // takes the whole screen with its own floating controls. Hidden with
+  // `display: "none"` rather than unmounted: expo-router registers TabTriggers
+  // by walking TabList's children, so dropping them would silently kill navigation.
   const pathname = usePathname();
-  const hideBar = pathname === "/create";
+  const hideBar = pathname === "/create" || pathname === "/seating";
   // The assistant FAB lives where planning happens: Home and Plan. Not over
   // the albums' photo grid or Settings. Hidden on Plan while its setup wizard
   // (no wedding date yet) is up, so it never competes with the wizard's CTA.
@@ -183,7 +193,7 @@ export default function TabLayout() {
       <TabList
         style={[
           styles.bar,
-          { bottom: insets.bottom + 14 },
+          { bottom: insets.bottom + TAB_BAR_GAP },
           hideBar && styles.barHidden,
         ]}
       >
@@ -201,6 +211,9 @@ export default function TabLayout() {
         <TabTrigger name="plan" href="/(tabs)/plan" asChild>
           <NavSlot icon="plan" />
         </TabTrigger>
+        <TabTrigger name="seating" href="/(tabs)/seating" asChild>
+          <NavSlot icon="seating" />
+        </TabTrigger>
         <TabTrigger name="albums" href="/(tabs)/albums" asChild>
           <NavSlot icon="albums" />
         </TabTrigger>
@@ -214,7 +227,7 @@ export default function TabLayout() {
       </TabList>
 
       {/* Right edge, a little above the nav pill (pill bottom + pill + gap). */}
-      {showAssistant && <AssistantFab bottom={insets.bottom + 14 + PILL_H + 18} />}
+      {showAssistant && <AssistantFab bottom={insets.bottom + TAB_BAR_GAP + PILL_H + 18} />}
     </Tabs>
   );
 }
@@ -231,11 +244,12 @@ const LIFT = {
   elevation: 10,
 };
 
-const SLOT = 46;
-const PILL_PAD = 7;
+const SLOT = TAB_SLOT;
+const PILL_PAD = TAB_PILL_PAD;
 const SLOT_GAP = 4;
-const PILL_W = PILL_PAD * 2 + SLOT * 4 + SLOT_GAP * 3;
-const PILL_H = PILL_PAD * 2 + SLOT;
+const NAV_SLOTS = 5; // home, plan, seating, albums, settings
+const PILL_W = PILL_PAD * 2 + SLOT * NAV_SLOTS + SLOT_GAP * (NAV_SLOTS - 1);
+const PILL_H = TAB_PILL_H;
 
 const styles = StyleSheet.create({
   // tabScreen / tabFocused / tabUnfocused copy expo-router's TabSlot styles.

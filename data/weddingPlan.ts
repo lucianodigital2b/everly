@@ -461,7 +461,7 @@ export const PLAN_TASKS: PlanTask[] = [
     title: t('weddingPlan.tasks.create_seating_chart.title'),
     tip: t('weddingPlan.tasks.create_seating_chart.tip'),
     category: 'guests',
-    action: { label: t('weddingPlan.tasks.create_seating_chart.actionLabel'), route: '/guests' },
+    action: { label: t('weddingPlan.tasks.create_seating_chart.actionLabel'), route: '/seating' },
   },
   {
     id: 'pay_final_vendor_balances',
@@ -539,6 +539,7 @@ export const PLAN_TASKS: PlanTask[] = [
     title: t('weddingPlan.tasks.deliver_seating_to_venue.title'),
     tip: t('weddingPlan.tasks.deliver_seating_to_venue.tip'),
     category: 'reception',
+    action: { label: t('weddingPlan.tasks.deliver_seating_to_venue.actionLabel'), route: '/seating' },
   },
   {
     id: 'pack_for_honeymoon',

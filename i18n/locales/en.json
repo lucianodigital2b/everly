@@ -8,7 +8,14 @@
       "settingUpBudget": "Setting up your budget",
       "creatingGuestGroups": "Creating guest groups for {{names}}",
       "markingBooked": "Marking what you've already booked",
-      "savingVibe": "Saving your wedding vibe"
+      "savingVibe": "Saving your wedding vibe",
+      "readingAnswers": "Reading your answers",
+      "buildingTimeline": "Laying out your timeline month by month",
+      "designingInvite": "Designing your invitation"
+    },
+    "invite": {
+      "header": "Together with their families",
+      "request": "invite you to celebrate their wedding"
     },
     "guestEstimates": {
       "under50": "Under 50",
@@ -143,7 +150,11 @@
       "title": "Reset plan?",
       "message": "This will erase all planning progress and details."
     },
-    "reset": "Reset plan"
+    "reset": "Reset plan",
+    "invitationCard": {
+      "title": "Digital invitation",
+      "subtitle": "Pick a template and send the link"
+    }
   },
   "task": {
     "headerTitle": "Task",
@@ -434,7 +445,7 @@
       "create_seating_chart": {
         "title": "Create seating chart",
         "tip": "Arrange guests at tables to encourage great conversation.",
-        "actionLabel": "Open guest list"
+        "actionLabel": "Open seating chart"
       },
       "pay_final_vendor_balances": {
         "title": "Pay final vendor balances",
@@ -477,7 +488,8 @@
       },
       "deliver_seating_to_venue": {
         "title": "Deliver seating chart to venue",
-        "tip": "Send the final seating and table assignments before the venue prints them."
+        "tip": "Send the final seating and table assignments before the venue prints them.",
+        "actionLabel": "Export the seating chart"
       },
       "pack_for_honeymoon": {
         "title": "Pack for honeymoon",
@@ -722,7 +734,8 @@
     "guestListTitle": "Guest list for {{coupleTitle}}",
     "totals": "Totals: {{invited}} invited, {{attending}} attending, {{waiting}} waiting",
     "rsvpDateFallback": "our wedding day",
-    "rsvpMessage": "Hi {{guestName}}! You are invited to celebrate with {{coupleTitle}} on {{dateText}}. Please let us know if you can make it!"
+    "rsvpMessage": "Hi {{guestName}}! You are invited to celebrate with {{coupleTitle}} on {{dateText}}. Please let us know if you can make it!",
+    "rsvpMessageWithLink": "Hi {{guestName}}! You are invited to celebrate with {{coupleTitle}} on {{dateText}}. Open your invitation: {{link}}\n\nPlease let us know if you can make it!"
   },
   "guestExport": {
     "guestListTitle": "Guest list: {{coupleTitle}}",
@@ -790,7 +803,8 @@
       "guestList": "Guest list with RSVPs, menus and groups",
       "importExport": "Import guests from a pasted list and export to PDF",
       "budgetTracker": "Budget tracker for every vendor and payment",
-      "timeline": "Timeline of every task by date"
+      "timeline": "Timeline of every task by date",
+      "seating": "Seating chart: draw the room and seat every guest"
     }
   },
   "auth": {
@@ -1113,7 +1127,7 @@
     "pickDate": "Pick a date",
     "installmentSummary": "{{count}} × {{amount}} · {{paid}} paid",
     "installmentRow": "{{index}}/{{count}} · {{date}}",
-    "installmentHint": "Tap an installment to mark it paid. We'll remind you the day before each one is due.",
+    "installmentHint": "Tap an installment to mark it paid, or the clip to attach its receipt. We'll remind you the day before each one is due.",
     "splitMissing": "Fill in the cost, the number of installments (2 or more) and the first payment date."
   },
   "home": {
@@ -1512,6 +1526,14 @@
     "ctaStartTrial_other": "Start my {{days}}-day free trial",
     "ctaSubscribe": "Subscribe"
   },
+  "paywallExit": {
+    "title": "Before you go, try it first",
+    "subtitle_one": "Use every Everly Premium tool for {{days}} day. Cancel before it ends and you won't be charged.",
+    "subtitle_other": "Use every Everly Premium tool for {{days}} days. Cancel before it ends and you won't be charged.",
+    "pricePerYear": "{{price}}/year",
+    "priceNote_one": "{{days}} day free, then {{price}} billed yearly. Cancel anytime.",
+    "priceNote_other": "{{days}} days free, then {{price}} billed yearly. Cancel anytime."
+  },
   "paywallIntro": {},
   "paywallLinks": {
     "restore": "Restore",
@@ -1607,5 +1629,166 @@
     "title": "Due tomorrow: {{label}}",
     "titleInstallment": "Installment {{index}}/{{count}} due tomorrow: {{label}}",
     "body": "{{amount}}. Open Everly and mark it paid once you pay."
+  },
+  "receipts": {
+    "sectionTitle": "Receipts",
+    "addButton": "Add receipt",
+    "caption": "A photo or PDF of the payment. Saved on this phone.",
+    "addTitle": "Add receipt",
+    "camera": "Take photo",
+    "library": "Choose from photos",
+    "file": "File (PDF)",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "removeTitle": "Remove this receipt?",
+    "open": "Open receipt",
+    "close": "Close",
+    "share": "Share",
+    "permissionTitle": "Access needed",
+    "permissionBody": "Allow Everly to use the camera or photos in Settings to attach receipts.",
+    "errorTitle": "Couldn't attach",
+    "errorBody": "Something went wrong saving this receipt. Try again."
+  },
+  "seating": {
+    "title": "Seating chart",
+    "premiumTitle": "The seating chart",
+    "tableN": "Table {{n}}",
+    "cancel": "Cancel",
+    "done": "Done",
+    "save": "Save",
+    "setup": {
+      "heading": "Draw your reception room",
+      "body": "Enter the room size and Everly lays out the tables for your guest list. Then drag, rotate and seat everyone where you want.",
+      "width": "Width",
+      "length": "Length",
+      "preset0": "Small",
+      "preset1": "Medium",
+      "preset2": "Large",
+      "area": "{{area}} m² of room.",
+      "tablesNeeded": "Your {{heads}} guests need about {{tables}} tables.",
+      "autoLayout": "Lay out the tables for me",
+      "empty": "Start with an empty room",
+      "invalidTitle": "Check the room size",
+      "invalidBody": "Width and length go from {{min}} to {{max}} meters."
+    },
+    "roomTooSmallTitle": "The room is too small",
+    "roomTooSmallBody": "Only {{placed}} of the {{wanted}} tables fit. Make the room bigger or use larger tables.",
+    "noTablesTitle": "No tables yet",
+    "noTablesBody": "Add a table first, then seat your guests.",
+    "noGuestsTitle": "No guests yet",
+    "noGuestsBody": "Add people to your guest list to seat them here.",
+    "notEnoughSeatsTitle": "Not enough seats",
+    "notEnoughSeatsBody_one": "{{count}} guest is still without a seat. Add a table or more chairs.",
+    "notEnoughSeatsBody_other": "{{count}} guests are still without a seat. Add a table or more chairs.",
+    "emptyHint": "Tap “Add” to place tables, the dance floor, the bar…",
+    "fit": "Fit the room",
+    "stats": "{{seated}} of {{total}} guests seated · {{tables}} tables · {{seats}} seats",
+    "add": "Add",
+    "seatEveryone": "Seat everyone",
+    "seatsTaken": "{{taken}} of {{seats}} seats taken",
+    "guests": "Guests",
+    "seats": "seats",
+    "width": "width",
+    "depth": "depth",
+    "rotate": "Rotate",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "addTitle": "Add to the room",
+    "menu": {
+      "title": "More options",
+      "roomSize": "Room size",
+      "autoLayout": "Lay out the tables again",
+      "autoLayoutTitle": "Start a new layout?",
+      "autoLayoutBody": "This replaces everything in the room, including who sits where.",
+      "replace": "Replace",
+      "autoAssign": "Seat everyone without a table",
+      "exportPdf": "Export PDF",
+      "print": "Print",
+      "clearGuests": "Take everyone off the tables",
+      "clearGuestsTitle": "Take everyone off the tables?",
+      "clearGuestsBody": "The tables stay where they are. Only the seating is cleared.",
+      "clear": "Clear",
+      "startOver": "Start over",
+      "startOverTitle": "Start over?",
+      "startOverBody": "This deletes the room and everything in it.",
+      "startOverConfirm": "Delete the room"
+    },
+    "sheet": {
+      "atThisTable": "At this table",
+      "noTable": "Without a table",
+      "otherTables": "At other tables",
+      "fullTitle": "Table is full",
+      "fullBody": "This table has {{seats}} seats. Add chairs or pick another table.",
+      "freeSeats_one": "{{count}} seat free",
+      "freeSeats_other": "{{count}} seats free",
+      "full": "full",
+      "search": "Search guests",
+      "emptyTable": "Nobody here yet. Tap a guest below to seat them.",
+      "noGuestsYet": "Your guest list is empty. Add guests first."
+    },
+    "kinds": {
+      "round": "Round table",
+      "rect": "Long table",
+      "couple": "Couple’s table",
+      "dance": "Dance floor",
+      "stage": "Stage",
+      "dj": "DJ / Band",
+      "bar": "Bar",
+      "buffet": "Buffet",
+      "cake": "Cake",
+      "sweets": "Dessert table",
+      "lounge": "Lounge",
+      "photo": "Photo booth",
+      "kids": "Kids area",
+      "entrance": "Entrance"
+    },
+    "export": {
+      "title": "Seating chart",
+      "roomSize": "Room: {{width}} × {{length}} m",
+      "byTable": "Who sits where",
+      "noGuests": "No guests yet"
+    },
+    "back": "Back",
+    "deleteConfirmTitle": "Delete {{name}}?",
+    "deleteConfirmBody_one": "{{count}} guest sits here and will go back to the list without a table.",
+    "deleteConfirmBody_other": "{{count}} guests sit here and will go back to the list without a table."
+  },
+  "invitation": {
+    "title": "Digital invitation",
+    "template": "Template",
+    "auto": "Automatic",
+    "autoHint": "Matches your wedding color",
+    "themes": {
+      "rose": "Rosé",
+      "burgundy": "Burgundy",
+      "ivory": "Ivory"
+    },
+    "schedule": "Schedule",
+    "schedulePlaceholder": "What's happening",
+    "addItem": "+ Add",
+    "suggestSchedule": "Suggest schedule",
+    "suggested": {
+      "ceremony": "Ceremony",
+      "reception": "Reception",
+      "party": "Party"
+    },
+    "time": "Time",
+    "location": "Location",
+    "venueName": "Venue name",
+    "venueAddress": "Address",
+    "mapsLink": "Maps link",
+    "mapsHint": "Paste the Google Maps or Apple Maps link",
+    "dressCode": "Dress code",
+    "dressCodePlaceholder": "e.g. Formal attire",
+    "gifts": "Gifts",
+    "giftsPlaceholder": "Share your gift registry or wishes",
+    "rsvp": "RSVP link",
+    "rsvpHint": "A form or WhatsApp link where guests confirm",
+    "preview": "Preview",
+    "share": "Share",
+    "shareMessage": "{{names}} invite you to our wedding: {{link}}",
+    "error": "Couldn't create the link. Check your connection.",
+    "needNames": "Add both names in the Plan tab first.",
+    "optional": "Optional"
   }
 }

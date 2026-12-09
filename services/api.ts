@@ -452,3 +452,29 @@ export const chatApi = {
       timeout: 60_000,
     }),
 };
+
+// ─── Invitation ───────────────────────────────────────────────────────────────
+
+import type { InvitationDetails, InvitationTheme } from "../zustand/invitation";
+
+export type InvitationBody = {
+  partner_a: string;
+  partner_b: string;
+  wedding_date: string | null;
+  date_estimated: boolean;
+  color_hex: string | null;
+  footer: string | null;
+  locale: "en" | "pt";
+  theme?: InvitationTheme | null;
+  details?: InvitationDetails | null;
+};
+
+export const invitationApi = {
+  /** Create or update the couple's invitation page; returns its public link. */
+  upsert: (body: InvitationBody) =>
+    auth<{ token: string; url: string }>({
+      method: "PUT",
+      url: "/invitation",
+      data: body,
+    }),
+};

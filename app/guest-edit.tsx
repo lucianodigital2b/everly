@@ -27,7 +27,8 @@ import {
   type AgeGroup,
   type MenuChoice,
   type RsvpStatus,
-} from '../zustand/guests';
+} from '../zustand/guests';
+import { getInvitationLink } from '../services/invitation';
 import { PremiumOnly } from '../components/paywall/PremiumOnly';
 import { GroupPicker } from '../components/GroupPicker';
 import { t } from '../i18n';
@@ -156,12 +157,15 @@ function GuestEditScreen() {
   const coupleTitle =
     partnerA && partnerB ? `${partnerA} & ${partnerB}` : t('guestEdit.us');
 
-  const handleWhatsApp = () => {
+  const handleWhatsApp = async () => {
     if (!existing?.phone) return;
+    // The animated invitation page; null (offline, signed out, no names yet)
+    // falls back to the plain-text message.
+    const link = await getInvitationLink();
     Linking.openURL(
       whatsappUrl(
         existing.phone,
-        rsvpMessage(existing.name, coupleTitle, weddingDate),
+        rsvpMessage(existing.name, coupleTitle, weddingDate, link),
       ),
     );
   };

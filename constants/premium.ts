@@ -13,4 +13,5 @@ export const PREMIUM_FEATURES = [
   t('premium.features.importExport'),
   t('premium.features.budgetTracker'),
   t('premium.features.timeline'),
+  t('premium.features.seating'),
 ] as const;

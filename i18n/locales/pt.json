@@ -8,7 +8,14 @@
       "settingUpBudget": "Configurando seu orçamento",
       "creatingGuestGroups": "Criando grupos de convidados para {{names}}",
       "markingBooked": "Marcando o que você já contratou",
-      "savingVibe": "Salvando o estilo do casamento"
+      "savingVibe": "Salvando o estilo do casamento",
+      "readingAnswers": "Lendo suas respostas",
+      "buildingTimeline": "Montando sua linha do tempo mês a mês",
+      "designingInvite": "Desenhando o seu convite"
+    },
+    "invite": {
+      "header": "Junto com suas famílias",
+      "request": "convidam para a celebração do seu casamento"
     },
     "guestEstimates": {
       "under50": "Menos de 50",
@@ -143,7 +150,11 @@
       "title": "Redefinir plano?",
       "message": "Isso apagará todo o progresso e detalhes do planejamento."
     },
-    "reset": "Redefinir plano"
+    "reset": "Redefinir plano",
+    "invitationCard": {
+      "title": "Convite digital",
+      "subtitle": "Escolha o modelo e mande o link"
+    }
   },
   "task": {
     "headerTitle": "Tarefa",
@@ -436,7 +447,7 @@
       "create_seating_chart": {
         "title": "Montar mapa de mesas",
         "tip": "Organize os convidados para gerar boas conversas.",
-        "actionLabel": "Abrir lista de convidados"
+        "actionLabel": "Abrir mapa de mesas"
       },
       "pay_final_vendor_balances": {
         "title": "Pagar saldos finais dos fornecedores",
@@ -479,7 +490,8 @@
       },
       "deliver_seating_to_venue": {
         "title": "Entregar mapa de mesas ao local",
-        "tip": "Envie antes da impressão."
+        "tip": "Envie antes da impressão.",
+        "actionLabel": "Exportar mapa de mesas"
       },
       "pack_for_honeymoon": {
         "title": "Fazer mala para lua de mel",
@@ -724,7 +736,8 @@
     "guestListTitle": "Lista de convidados de {{coupleTitle}}",
     "totals": "Totais: {{invited}} convidados, {{attending}} confirmados, {{waiting}} aguardando",
     "rsvpDateFallback": "nosso dia de casamento",
-    "rsvpMessage": "Oi {{guestName}}! Você está convidado para celebrar com {{coupleTitle}} em {{dateText}}. Confirme sua presença!"
+    "rsvpMessage": "Oi {{guestName}}! Você está convidado para celebrar com {{coupleTitle}} em {{dateText}}. Confirme sua presença!",
+    "rsvpMessageWithLink": "Oi {{guestName}}! Você está convidado para celebrar com {{coupleTitle}} em {{dateText}}. Abre o convite: {{link}}\n\nConfirme sua presença!"
   },
   "guestExport": {
     "guestListTitle": "Lista de convidados: {{coupleTitle}}",
@@ -792,7 +805,8 @@
       "guestList": "Lista de convidados com RSVPs, menus e grupos",
       "importExport": "Importar convidados colando uma lista e exportar para PDF",
       "budgetTracker": "Controle de orçamento para cada fornecedor e pagamento",
-      "timeline": "Linha do tempo de cada tarefa por data"
+      "timeline": "Linha do tempo de cada tarefa por data",
+      "seating": "Mapa de mesas: desenhe o salão e sente cada convidado"
     }
   },
   "auth": {
@@ -1115,7 +1129,7 @@
     "pickDate": "Escolher data",
     "installmentSummary": "{{count}}x de {{amount}} · {{paid}} pagas",
     "installmentRow": "{{index}}/{{count}} · {{date}}",
-    "installmentHint": "Toque numa parcela para marcar como paga. A gente avisa um dia antes de cada vencimento.",
+    "installmentHint": "Toque numa parcela para marcar como paga, ou no clipe para anexar o comprovante. A gente avisa um dia antes de cada vencimento.",
     "splitMissing": "Preencha o custo, o número de parcelas (2 ou mais) e a data da 1ª parcela."
   },
   "home": {
@@ -1514,6 +1528,14 @@
     "ctaStartTrial_other": "Começar meu teste grátis de {{days}} dias",
     "ctaSubscribe": "Assinar"
   },
+  "paywallExit": {
+    "title": "Antes de ir, experimente",
+    "subtitle_one": "Use todas as ferramentas do Everly Premium por {{days}} dia. Cancele antes do fim e você não paga nada.",
+    "subtitle_other": "Use todas as ferramentas do Everly Premium por {{days}} dias. Cancele antes do fim e você não paga nada.",
+    "pricePerYear": "{{price}}/ano",
+    "priceNote_one": "{{days}} dia grátis, depois {{price}} cobrado por ano. Cancele quando quiser.",
+    "priceNote_other": "{{days}} dias grátis, depois {{price}} cobrado por ano. Cancele quando quiser."
+  },
   "paywallIntro": {},
   "paywallLinks": {
     "restore": "Restaurar",
@@ -1609,5 +1631,166 @@
     "title": "Amanhã vence: {{label}}",
     "titleInstallment": "Amanhã vence a parcela {{index}}/{{count}}: {{label}}",
     "body": "{{amount}}. Abra o Everly e marque como paga quando pagar."
+  },
+  "receipts": {
+    "sectionTitle": "Comprovantes",
+    "addButton": "Adicionar comprovante",
+    "caption": "Foto ou PDF do pagamento. Fica salvo neste celular.",
+    "addTitle": "Adicionar comprovante",
+    "camera": "Tirar foto",
+    "library": "Escolher das fotos",
+    "file": "Arquivo (PDF)",
+    "cancel": "Cancelar",
+    "remove": "Remover",
+    "removeTitle": "Remover este comprovante?",
+    "open": "Abrir comprovante",
+    "close": "Fechar",
+    "share": "Compartilhar",
+    "permissionTitle": "Precisamos de acesso",
+    "permissionBody": "Libere a câmera ou as fotos para o Everly nos Ajustes para anexar comprovantes.",
+    "errorTitle": "Não deu para anexar",
+    "errorBody": "Algo deu errado ao salvar o comprovante. Tente de novo."
+  },
+  "seating": {
+    "title": "Mapa de mesas",
+    "premiumTitle": "O mapa de mesas",
+    "tableN": "Mesa {{n}}",
+    "cancel": "Cancelar",
+    "done": "Pronto",
+    "save": "Salvar",
+    "setup": {
+      "heading": "Desenhe o salão da festa",
+      "body": "Coloque o tamanho do salão e o Everly monta as mesas pra sua lista de convidados. Depois é só arrastar, girar e sentar cada um onde quiser.",
+      "width": "Largura",
+      "length": "Comprimento",
+      "preset0": "Pequeno",
+      "preset1": "Médio",
+      "preset2": "Grande",
+      "area": "{{area}} m² de salão.",
+      "tablesNeeded": "Seus {{heads}} convidados precisam de umas {{tables}} mesas.",
+      "autoLayout": "Montar as mesas pra mim",
+      "empty": "Começar com o salão vazio",
+      "invalidTitle": "Confira o tamanho do salão",
+      "invalidBody": "Largura e comprimento vão de {{min}} a {{max}} metros."
+    },
+    "roomTooSmallTitle": "O salão ficou pequeno",
+    "roomTooSmallBody": "Só couberam {{placed}} das {{wanted}} mesas. Aumente o salão ou use mesas maiores.",
+    "noTablesTitle": "Nenhuma mesa ainda",
+    "noTablesBody": "Adicione uma mesa primeiro e depois sente os convidados.",
+    "noGuestsTitle": "Nenhum convidado ainda",
+    "noGuestsBody": "Adicione pessoas na lista de convidados pra sentar aqui.",
+    "notEnoughSeatsTitle": "Faltam lugares",
+    "notEnoughSeatsBody_one": "{{count}} convidado ainda está sem lugar. Adicione uma mesa ou mais cadeiras.",
+    "notEnoughSeatsBody_other": "{{count}} convidados ainda estão sem lugar. Adicione uma mesa ou mais cadeiras.",
+    "emptyHint": "Toque em “Adicionar” pra colocar mesas, pista, bar…",
+    "fit": "Ajustar o salão na tela",
+    "stats": "{{seated}} de {{total}} convidados sentados · {{tables}} mesas · {{seats}} lugares",
+    "add": "Adicionar",
+    "seatEveryone": "Sentar todos",
+    "seatsTaken": "{{taken}} de {{seats}} lugares ocupados",
+    "guests": "Convidados",
+    "seats": "lugares",
+    "width": "largura",
+    "depth": "profund.",
+    "rotate": "Girar",
+    "duplicate": "Duplicar",
+    "delete": "Excluir",
+    "addTitle": "Adicionar ao salão",
+    "menu": {
+      "title": "Mais opções",
+      "roomSize": "Tamanho do salão",
+      "autoLayout": "Montar as mesas de novo",
+      "autoLayoutTitle": "Montar um layout novo?",
+      "autoLayoutBody": "Isso substitui tudo no salão, inclusive quem senta onde.",
+      "replace": "Substituir",
+      "autoAssign": "Sentar quem está sem mesa",
+      "exportPdf": "Exportar PDF",
+      "print": "Imprimir",
+      "clearGuests": "Tirar todos das mesas",
+      "clearGuestsTitle": "Tirar todos das mesas?",
+      "clearGuestsBody": "As mesas continuam no lugar. Só os convidados saem.",
+      "clear": "Tirar",
+      "startOver": "Começar de novo",
+      "startOverTitle": "Começar de novo?",
+      "startOverBody": "Isso apaga o salão e tudo o que está nele.",
+      "startOverConfirm": "Apagar o salão"
+    },
+    "sheet": {
+      "atThisTable": "Nesta mesa",
+      "noTable": "Sem mesa",
+      "otherTables": "Em outras mesas",
+      "fullTitle": "Mesa cheia",
+      "fullBody": "Esta mesa tem {{seats}} lugares. Adicione cadeiras ou escolha outra mesa.",
+      "freeSeats_one": "{{count}} lugar livre",
+      "freeSeats_other": "{{count}} lugares livres",
+      "full": "cheia",
+      "search": "Buscar convidado",
+      "emptyTable": "Ninguém aqui ainda. Toque num convidado abaixo pra sentar.",
+      "noGuestsYet": "Sua lista de convidados está vazia. Adicione convidados primeiro."
+    },
+    "kinds": {
+      "round": "Mesa redonda",
+      "rect": "Mesa comprida",
+      "couple": "Mesa dos noivos",
+      "dance": "Pista de dança",
+      "stage": "Palco",
+      "dj": "DJ / Banda",
+      "bar": "Bar",
+      "buffet": "Buffet",
+      "cake": "Bolo",
+      "sweets": "Mesa de doces",
+      "lounge": "Lounge",
+      "photo": "Cabine de fotos",
+      "kids": "Espaço kids",
+      "entrance": "Entrada"
+    },
+    "export": {
+      "title": "Mapa de mesas",
+      "roomSize": "Salão: {{width}} × {{length}} m",
+      "byTable": "Quem senta onde",
+      "noGuests": "Sem convidados ainda"
+    },
+    "back": "Voltar",
+    "deleteConfirmTitle": "Excluir {{name}}?",
+    "deleteConfirmBody_one": "{{count}} convidado está sentado aqui e volta pra lista sem mesa.",
+    "deleteConfirmBody_other": "{{count}} convidados estão sentados aqui e voltam pra lista sem mesa."
+  },
+  "invitation": {
+    "title": "Convite digital",
+    "template": "Modelo",
+    "auto": "Automático",
+    "autoHint": "Combina com a cor do casamento",
+    "themes": {
+      "rose": "Rosé",
+      "burgundy": "Vinho",
+      "ivory": "Marfim"
+    },
+    "schedule": "Programação",
+    "schedulePlaceholder": "O que vai acontecer",
+    "addItem": "+ Adicionar",
+    "suggestSchedule": "Sugerir programação",
+    "suggested": {
+      "ceremony": "Cerimônia",
+      "reception": "Recepção",
+      "party": "Festa"
+    },
+    "time": "Hora",
+    "location": "Local",
+    "venueName": "Nome do local",
+    "venueAddress": "Endereço",
+    "mapsLink": "Link do mapa",
+    "mapsHint": "Cole o link do Google Maps ou Apple Maps",
+    "dressCode": "Código de vestimenta",
+    "dressCodePlaceholder": "Ex.: Esporte fino",
+    "gifts": "Presentes",
+    "giftsPlaceholder": "Compartilhe sua lista de presentes ou sugestões",
+    "rsvp": "Link de confirmação",
+    "rsvpHint": "Um formulário ou link do WhatsApp pra confirmarem",
+    "preview": "Ver convite",
+    "share": "Compartilhar",
+    "shareMessage": "{{names}} convidam você pro nosso casamento: {{link}}",
+    "error": "Não deu pra gerar o link. Confira sua conexão.",
+    "needNames": "Preencha os dois nomes na aba Plano antes.",
+    "optional": "Opcional"
   }
 }

@@ -20,6 +20,7 @@ import {
   Mail,
   MoreHorizontal,
   Music,
+  Paperclip,
   Shirt,
   UtensilsCrossed,
   Wallet,
@@ -34,6 +35,7 @@ import {
   monthlySchedule,
   nextInstallment,
   nextPaymentAmount,
+  receiptCount,
   useBudgetStore,
   type Expense,
 } from '../zustand/budget';
@@ -231,6 +233,12 @@ function BudgetScreen() {
         }
       >
         <Text style={styles.expenseLabel}>{expense.label}</Text>
+        {receiptCount(expense) > 0 ? (
+          <View style={styles.receiptBadge}>
+            <Paperclip size={12} color={colors.accentDeep} />
+            <Text style={styles.receiptBadgeText}>{receiptCount(expense)}</Text>
+          </View>
+        ) : null}
         <Text style={styles.expenseAmounts}>
           {t('budget.expenseAmounts', {
             estimated: formatUsd(expense.estimated),
@@ -1228,6 +1236,17 @@ const styles = StyleSheet.create({
     fontFamily: typography.fonts.regular,
     fontSize: typography.sizes.caption,
     color: colors.textSecondary,
+  },
+  receiptBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    marginRight: 10,
+  },
+  receiptBadgeText: {
+    fontFamily: typography.fonts.semibold,
+    fontSize: typography.sizes.caption,
+    color: colors.accentDeep,
   },
   emptyExpenses: {
     fontFamily: typography.fonts.regular,
