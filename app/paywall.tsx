@@ -91,6 +91,8 @@ function trialDays(pkg: PurchasesPackage): number | null {
 
 type Step = 0 | 1 | 2;
 
+const CLOSE_DELAY_MS = 4000;
+
 export default function PaywallScreen() {
   const insets = useSafeAreaInsets();
   const { mode, source } = useLocalSearchParams<{ mode?: string; source?: string }>();
@@ -113,11 +115,19 @@ export default function PaywallScreen() {
   const posthog = usePostHog();
 
   // Exit offer: the annual plan with a free trial, shown once per visit when
-  // the soft paywall is closed. Off unless the `premium_exit` offering exists,
-  // has a trial, and the main annual plan has none (see `exitOfferReady`).
+  // the soft paywall is closed. Off unless the `premium_exit` offering exists
+  // and has a trial (see `exitOfferReady`).
   const [exitPkg, setExitPkg] = useState<PurchasesPackage | null>(null);
   const [exitOfferOpen, setExitOfferOpen] = useState(false);
   const exitOfferShown = useRef(false);
+
+  // The close button on the intro and reminder steps appears only after a few
+  // seconds, so the first tap goes to "Continue" (and the plans) more often.
+  const [closeReady, setCloseReady] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setCloseReady(true), CLOSE_DELAY_MS);
+    return () => clearTimeout(id);
+  }, []);
   const paywallOpenedFired = useRef(false);
   const paywallViewedFired = useRef(false);
 
@@ -231,13 +241,11 @@ export default function PaywallScreen() {
     () => packages?.find((p) => p.identifier === selectedId) ?? null,
     [packages, selectedId],
   );
-  const annual =
-    packages?.find((p) => p.packageType === PACKAGE_TYPE.ANNUAL) ?? null;
-  const annualTrial = annual ? trialDays(annual) : null;
   const selectedTrial = selected ? trialDays(selected) : null;
   const exitTrial = exitPkg ? trialDays(exitPkg) : null;
-  const exitOfferReady =
-    !hard && !!exitPkg && !!exitTrial && !!annual && !annualTrial;
+  // Shown even when the main annual plan has the same trial: 86% of people
+  // closed the paywall on the intro, before seeing any price or the trial.
+  const exitOfferReady = !hard && !!exitPkg && !!exitTrial;
 
   const planProps = (pkg: PurchasesPackage | null, offer: string | null = null) => ({
     package_id: pkg?.identifier ?? null,
@@ -499,16 +507,20 @@ export default function PaywallScreen() {
             >
               <ChevronLeft size={26} color={Colors.textPrimary} strokeWidth={1.5} />
             </Pressable>
-          ) : step !== 2 && !hard ? (
-            <Pressable
-              onPress={handleClose}
-              hitSlop={12}
-              accessibilityRole="button"
-              accessibilityLabel={t('paywall.close')}
-              style={styles.headerIconButton}
+          ) : step !== 2 && !hard && (closeReady || loadFailed) ? (
+            <Animated.View
+              entering={reducedMotion ? undefined : FadeIn.duration(400)}
             >
-              <X size={26} color={Colors.textPrimary} strokeWidth={1.5} />
-            </Pressable>
+              <Pressable
+                onPress={handleClose}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={t('paywall.close')}
+                style={styles.headerIconButton}
+              >
+                <X size={26} color={Colors.textPrimary} strokeWidth={1.5} />
+              </Pressable>
+            </Animated.View>
           ) : null}
         </View>
 

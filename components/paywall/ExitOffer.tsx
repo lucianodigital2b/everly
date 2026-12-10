@@ -1,7 +1,7 @@
 /**
  * Shown once when someone closes the soft paywall: the annual plan with its
- * free trial, at the full annual price. The main paywall sells the annual plan
- * upfront with no trial; this is the second chance instead of a discount.
+ * free trial, at the full annual price. Shown even when the main annual plan
+ * has the same trial: most people close on the intro before seeing it.
  *
  * Price hierarchy (guideline 3.1.2(c)): the billed amount ("$39.99/year") is
  * the largest price on screen. The trial copy sits below it, smaller and grey.
