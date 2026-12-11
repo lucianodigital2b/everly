@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-export type InvitationTheme = 'rose' | 'burgundy' | 'ivory';
+export type InvitationTheme = 'ruby' | 'rose' | 'burgundy' | 'ivory';
 
 export type ScheduleItem = {
   id: string;

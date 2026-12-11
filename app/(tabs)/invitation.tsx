@@ -34,33 +34,39 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { Check } from 'lucide-react-native';
 import { t } from '../../i18n';
 
-const TEMPLATE_ORDER: InvitationTheme[] = ['rose', 'burgundy', 'ivory'];
+const TEMPLATE_ORDER: InvitationTheme[] = ['ruby', 'rose', 'burgundy', 'ivory'];
 
 const ENVELOPES: Record<InvitationTheme, ImageSourcePropType> = {
+  ruby: require('../../assets/invite/env_ruby.jpg') as ImageSourcePropType,
   rose: require('../../assets/invite/env_rose.jpg') as ImageSourcePropType,
   burgundy: require('../../assets/invite/env_burgundy.jpg') as ImageSourcePropType,
   ivory: require('../../assets/invite/env_ivory.jpg') as ImageSourcePropType,
 };
 
-const SEALS: Record<InvitationTheme, ImageSourcePropType> = {
+// Ruby has a lace envelope with no wax seal.
+const SEALS: Record<InvitationTheme, ImageSourcePropType | null> = {
+  ruby: null,
   rose: require('../../assets/invite/seal_burgundy.png') as ImageSourcePropType,
   burgundy: require('../../assets/invite/seal_ivory.png') as ImageSourcePropType,
   ivory: require('../../assets/invite/seal_ivory.png') as ImageSourcePropType,
 };
 
 const HEROES: Record<InvitationTheme, ImageSourcePropType> = {
+  ruby: require('../../assets/invite/hero_ruby.jpg') as ImageSourcePropType,
   rose: require('../../assets/invite/hero_rose.jpg') as ImageSourcePropType,
   burgundy: require('../../assets/invite/hero_burgundy.jpg') as ImageSourcePropType,
   ivory: require('../../assets/invite/hero_ivory.jpg') as ImageSourcePropType,
 };
 
 const HERO_TEXT_COLORS: Record<InvitationTheme, string> = {
+  ruby: '#FFFFFF',
   rose: '#7A4A3A',
   burgundy: '#6E1F2C',
   ivory: '#7A6440',
 };
 
 const MONOGRAM_COLORS: Record<InvitationTheme, string> = {
+  ruby: '#E9C98B',
   rose: '#4A0C17',
   burgundy: '#8A7550',
   ivory: '#8A7550',
@@ -218,6 +224,7 @@ function InvitationScreen() {
   };
 
   const themeLabels: Record<InvitationTheme, string> = {
+    ruby: t('invitation.themes.ruby'),
     rose: t('invitation.themes.rose'),
     burgundy: t('invitation.themes.burgundy'),
     ivory: t('invitation.themes.ivory'),
@@ -291,11 +298,13 @@ function InvitationScreen() {
                       style={styles.templateCardImage}
                     >
                       <View style={styles.cardImageContent}>
-                        <Image
-                          source={card.seal}
-                          style={styles.seal}
-                          resizeMode="contain"
-                        />
+                        {card.seal ? (
+                          <Image
+                            source={card.seal}
+                            style={styles.seal}
+                            resizeMode="contain"
+                          />
+                        ) : null}
                         <Text
                           style={[
                             styles.initialsText,

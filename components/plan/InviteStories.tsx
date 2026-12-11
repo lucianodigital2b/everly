@@ -20,6 +20,8 @@ import {
 import type { ImageSourcePropType } from 'react-native';
 import { Check, ChevronLeft } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
+import { VideoView, useVideoPlayer } from 'expo-video';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors as Colors } from '../../constants/colors';
@@ -29,15 +31,21 @@ import type { InvitationTheme } from '../../zustand/invitation';
 
 const STORY_MS = 5000;
 const CONFIRM_MS = 2200;
-const THEMES: InvitationTheme[] = ['rose', 'burgundy', 'ivory'];
+const THEMES: InvitationTheme[] = ['ruby', 'rose', 'burgundy', 'ivory'];
 
+// Ruby's still is the closed curtain (the video's first frame); the video
+// opens it while that story is on screen.
 const HEROES: Record<InvitationTheme, ImageSourcePropType> = {
+  ruby: require('../../assets/invite/stage_ruby_closed.jpg'),
   rose: require('../../assets/invite/hero_rose.jpg'),
   burgundy: require('../../assets/invite/hero_burgundy.jpg'),
   ivory: require('../../assets/invite/hero_ivory.jpg'),
 };
 
+const CURTAIN_VIDEO = require('../../assets/invite/curtain_ruby.mp4');
+
 const HERO_TEXT_COLORS: Record<InvitationTheme, string> = {
+  ruby: '#FFFFFF',
   rose: '#7A4A3A',
   burgundy: '#6E1F2C',
   ivory: '#7A6440',
@@ -56,6 +64,41 @@ type Props = {
     meta: { viewed: InvitationTheme[]; interactions: number },
   ) => void;
 };
+
+/**
+ * The ruby story's curtain: plays from the closed curtain each time the story
+ * comes on screen and holds the last frame (the couple on stage). Hidden until
+ * its first frame renders, so the still underneath never flickers.
+ */
+function RubyCurtain({ active }: { active: boolean }) {
+  const [ready, setReady] = useState(false);
+  const player = useVideoPlayer(CURTAIN_VIDEO, (p) => {
+    p.loop = false;
+    p.muted = true;
+    // Never pauses the music or podcast they are already listening to.
+    p.audioMixingMode = 'mixWithOthers';
+  });
+
+  useEffect(() => {
+    // A released player throws on any call.
+    try {
+      player.currentTime = 0;
+      if (active) player.play();
+      else player.pause();
+    } catch {}
+  }, [active, player]);
+
+  return (
+    <VideoView
+      player={player}
+      style={[StyleSheet.absoluteFill, { opacity: ready ? 1 : 0 }]}
+      contentFit="cover"
+      nativeControls={false}
+      allowsPictureInPicture={false}
+      onFirstFrameRender={() => setReady(true)}
+    />
+  );
+}
 
 export function InviteStories({
   partnerA,
@@ -78,6 +121,7 @@ export function InviteStories({
   const initialIndex = THEMES.indexOf(initialTheme);
   const [index, setIndex] = useState(initialIndex);
   const [viewed, setViewed] = useState<InvitationTheme[]>([THEMES[initialIndex]]);
+  const [reduceMotion, setReduceMotion] = useState(false);
 
   const dateLabel = useMemo(() => {
     if (!dateISO) return null;
@@ -133,6 +177,7 @@ export function InviteStories({
       if (!active) return;
 
       if (reduced) {
+        setReduceMotion(true);
         autoplayRef.current = false;
         progressAnim.stopAnimation();
         progressAnim.setValue(1);
@@ -306,10 +351,21 @@ export function InviteStories({
                 style={styles.hero}
                 resizeMode="cover"
               >
+                {item === 'ruby' && !reduceMotion ? (
+                  <RubyCurtain active={THEMES[index] === 'ruby' && !chosen} />
+                ) : null}
+                {item === 'ruby' ? (
+                  <LinearGradient
+                    pointerEvents="none"
+                    colors={['rgba(0,0,0,0.7)', 'rgba(0,0,0,0)']}
+                    style={styles.rubyScrim}
+                  />
+                ) : null}
                 <View
                   style={[
                     styles.heroTextWrap,
-                    { top: insets.top + height * 0.22 },
+                    // Ruby's names sit on the dark valance, above the stage.
+                    { top: insets.top + height * (item === 'ruby' ? 0.1 : 0.22) },
                   ]}
                 >
                   {dateLabel ? (
@@ -495,6 +551,13 @@ const styles = StyleSheet.create({
   },
   hero: {
     flex: 1,
+  },
+  rubyScrim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '50%',
   },
   heroTextWrap: {
     position: 'absolute',

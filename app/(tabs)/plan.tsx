@@ -95,7 +95,6 @@ import {
 } from '../../data/weddingVibe';
 import type { Vibe } from '../../zustand/planner';
 import {
-  themeForColor,
   useInvitationStore,
   type InvitationTheme,
 } from '../../zustand/invitation';
@@ -506,7 +505,6 @@ function SetupWizard() {
 
   if (stepId === 'invite') {
     // Full screen, like Instagram stories: the Modal also covers the tab bar.
-    const colorHex = VIBE_COLORS.find((c) => c.id === vibe.color)?.hex ?? null;
     return (
       <Modal
         visible
@@ -520,7 +518,8 @@ function SetupWizard() {
           partnerB={partnerB.trim()}
           dateISO={date}
           dateEstimated={dateEstimated}
-          initialTheme={inviteTheme ?? themeForColor(colorHex)}
+          // Ruby (the theatre curtain) opens the stories: it is the showpiece.
+          initialTheme={inviteTheme ?? 'ruby'}
           stepLabel={t('plan.wizard.stepLabel', {
             current: step + 1,
             total: WIZARD_STEPS.length,

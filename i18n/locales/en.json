@@ -1813,6 +1813,7 @@
     "auto": "Automatic",
     "autoHint": "Matches your wedding color",
     "themes": {
+      "ruby": "Ruby",
       "rose": "Rosé",
       "burgundy": "Burgundy",
       "ivory": "Ivory"
