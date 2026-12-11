@@ -644,6 +644,7 @@ export default function PaywallScreen() {
       {exitOfferOpen && exitPkg && exitTrial ? (
         <ExitOffer
           pkg={exitPkg}
+          fullPricePkg={packages?.find((p) => p.packageType === PACKAGE_TYPE.ANNUAL) ?? null}
           trialDays={exitTrial}
           busy={busy}
           onStart={() => handlePurchase(exitPkg)}

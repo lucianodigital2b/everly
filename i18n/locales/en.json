@@ -1573,6 +1573,8 @@
   },
   "paywallExit": {
     "title": "Before you go, try it first",
+    "titleDiscount": "Before you go: {{percent}}% off the yearly plan",
+    "badge": "{{percent}}% OFF",
     "subtitle_one": "Use every Everly Premium tool for {{days}} day. Cancel before it ends and you won't be charged.",
     "subtitle_other": "Use every Everly Premium tool for {{days}} days. Cancel before it ends and you won't be charged.",
     "pricePerYear": "{{price}}/year",
