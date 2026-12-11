@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -8,8 +8,13 @@ import {
   TouchableOpacity,
   StyleSheet,
   useWindowDimensions,
+  Alert,
+  Share,
+  Pressable,
 } from "react-native";
-import { useQuery } from "@tanstack/react-query";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Haptics from "expo-haptics";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import {
@@ -19,6 +24,7 @@ import {
   ChevronRight,
   QrCode,
   PartyPopper,
+  Check,
 } from "lucide-react-native";
 import { ScreenWrapper } from "../../components/ScreenWrapper";
 import { EmptyState } from "../../components/EmptyState";
@@ -28,6 +34,12 @@ import { colors } from "../../constants/colors";
 import { eventCover, VINTAGE_FILTER } from "../../constants/sampleImages";
 import { t, LOCALE_TAG } from "../../i18n";
 import { useWeddingEvent } from "../../hooks/useWeddingEvent";
+import { usePlannerStore, parseISODate } from "../../zustand/planner";
+import { useGuestsStore, guestStats } from "../../zustand/guests";
+import { useSeatingStore, isTable } from "../../zustand/seating";
+import { weddingNightEnd } from "../../utils/weddingEvent";
+import { webJoinLink } from "../../constants/links";
+import { EventSettingsSheet, type Panel } from "../../components/EventSettingsSheet";
 
 // Home is split in two: what is happening now (a 9:16 hero carousel, one card
 // per live event) and what already happened (compact rows, each with a strip of
@@ -51,18 +63,20 @@ const DECK = [
 
 const formatDate = (dateStr: string | null): string => {
   if (!dateStr) return t("albums.noDate");
+  // A 10-char string like "2026-04-12" is a date only; parse it locally so
+  // it doesn't shift timezones.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return parseISODate(dateStr).toLocaleDateString(LOCALE_TAG, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
   return new Date(dateStr).toLocaleDateString(LOCALE_TAG, {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
-};
-
-const greetingPeriod = (): "morning" | "afternoon" | "evening" => {
-  const h = new Date().getHours();
-  if (h < 12) return "morning";
-  if (h < 18) return "afternoon";
-  return "evening";
 };
 
 /** "1h 34m" / "3d" / "12m" — null once the window has closed. */
@@ -86,6 +100,14 @@ const isPast = (e: Event): boolean => {
 
 const eventTime = (e: Event): number =>
   new Date(e.event_date ?? e.expires_at ?? e.created_at).getTime();
+
+const revealLineFor = (event: Event): string => {
+  if (event.reveal_time === "End of Event") return t("albums.wedding.revealEnd");
+  if (event.reveal_time === "Instant") return t("albums.wedding.revealInstant");
+  if (event.reveal_time === "Scheduled")
+    return t("albums.wedding.revealScheduled", { date: formatDate(event.reveal_at) });
+  return t("albums.wedding.revealEnd");
+};
 
 // A deck of photos stacked behind the active card — the event's own shots,
 // showing only a sliver of corner past the cover. Decorative: not tappable,
@@ -300,9 +322,340 @@ const MemoryRow = ({
   </View>
 );
 
+// ─── Wedding hero card ─────────────────────────────────────────────────────
+const WeddingCard = ({
+  wedding,
+  uploadCount,
+  planned,
+  width,
+  height,
+  onOpen,
+  onQr,
+}: {
+  wedding: Event;
+  uploadCount: number;
+  planned: number | null;
+  width: number;
+  height: number;
+  onOpen: () => void;
+  onQr: () => void;
+}) => {
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const eventDay = wedding.event_date?.slice(0, 10) ?? "";
+  const isLive = !wedding.is_revealed && eventDay > "" && eventDay <= todayStr && !isPast(wedding);
+
+  let statusText: string;
+  if (wedding.is_revealed) statusText = t("albums.wedding.revealed");
+  else if (isLive) statusText = t("albums.wedding.live");
+  else statusText = t("albums.wedding.opens", { date: formatDate(wedding.event_date) });
+
+  const guestStat =
+    wedding.participant_limit == null
+      ? t("albums.wedding.unlimited")
+      : planned != null
+        ? t("albums.wedding.guestsOf", { limit: wedding.participant_limit, planned })
+        : String(wedding.participant_limit);
+
+  const stats = [
+    { value: guestStat, label: t("albums.wedding.statGuests") },
+    {
+      value: wedding.shot_limit == null ? "∞" : String(wedding.shot_limit),
+      label: t("albums.wedding.statShots"),
+    },
+    { value: String(uploadCount ?? 0), label: t("albums.wedding.statPhotos") },
+  ];
+
+  return (
+    <View style={{ width }}>
+      <Pressable
+        onPress={onOpen}
+        style={({ pressed }) => [
+          styles.heroCard,
+          { width, height },
+          pressed && { opacity: 0.95 },
+        ]}
+      >
+        <Image
+          source={{ uri: eventCover(wedding.cover_image_url) }}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+        />
+        <LinearGradient
+          colors={["transparent", "rgba(20,12,10,0.78)"]}
+          locations={[0.45, 1]}
+          style={StyleSheet.absoluteFill}
+        />
+        <View style={styles.heroPill}>
+          {isLive && <View style={styles.liveDot} />}
+          <Text style={styles.heroPillText}>{statusText}</Text>
+        </View>
+        <View style={styles.heroBottom}>
+          <Text style={styles.heroTitle} numberOfLines={2}>
+            {wedding.name}
+          </Text>
+          <Text style={styles.heroReveal}>{revealLineFor(wedding)}</Text>
+          <View style={styles.heroStats}>
+            {stats.map((s, i) => (
+              <View key={i} style={styles.heroStat}>
+                <Text style={styles.heroStatValue}>{s.value}</Text>
+                <Text style={styles.heroStatLabel}>{s.label}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      </Pressable>
+      <View style={styles.heroButtons}>
+        <Pressable
+          onPress={onQr}
+          style={({ pressed }) => [styles.heroPrimary, pressed && styles.heroPressed]}
+        >
+          <Text style={styles.heroPrimaryText}>{t("albums.wedding.shareQr")}</Text>
+        </Pressable>
+        <Pressable
+          onPress={onOpen}
+          style={({ pressed }) => [styles.heroSecondary, pressed && styles.heroPressed]}
+        >
+          <Text style={styles.heroSecondaryText}>{t("albums.wedding.open")}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+};
+
+// ─── Prepare a câmera checklist ───────────────────────────────────────────
+type CameraPrepProps = {
+  wedding: Event;
+  uploadCount: number;
+  planned: number | null;
+  dateOk: boolean;
+  weddingDate: string | null;
+  flags: { link?: boolean; qr?: boolean };
+  setFlags: React.Dispatch<React.SetStateAction<{ link?: boolean; qr?: boolean }>>;
+  tables: number;
+  onOpenSettings: (panel: Panel) => void;
+  onOpenQr: () => void;
+};
+
+const CameraPrep = ({
+  wedding,
+  uploadCount,
+  planned,
+  dateOk,
+  weddingDate,
+  flags,
+  setFlags,
+  tables,
+  onOpenSettings,
+  onOpenQr,
+}: CameraPrepProps) => {
+  const queryClient = useQueryClient();
+  const [busyDate, setBusyDate] = useState(false);
+
+  const filterDone = !!wedding.filter;
+  const revealDone = !!wedding.reveal_time && wedding.reveal_time !== "Instant";
+  const guestsDone =
+    wedding.participant_limit === null ||
+    (planned != null && wedding.participant_limit >= planned);
+  const linkDone = !!flags.link;
+  const qrDone = !!flags.qr;
+
+  const toggleFlag = (key: "link" | "qr") => {
+    setFlags((prev) => ({ ...prev, [key]: !prev[key] }));
+    Haptics.selectionAsync().catch(() => {});
+  };
+
+  const fixDate = async () => {
+    if (!weddingDate) return;
+    setBusyDate(true);
+    try {
+      const end = weddingNightEnd();
+      await eventsApi.update(wedding.id, {
+        event_date: weddingDate,
+        expires_at: end?.toISOString(),
+        reveal_time: "End of Event",
+        ...(wedding.is_revealed && (uploadCount ?? 0) === 0 ? { is_revealed: false } : {}),
+      });
+      await queryClient.invalidateQueries({ queryKey: ["events"] });
+      await queryClient.invalidateQueries({ queryKey: ["event", wedding.id] });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    } catch {
+      Alert.alert(t("albums.wedding.fixFailed"));
+    } finally {
+      setBusyDate(false);
+    }
+  };
+
+  const shareLink = async () => {
+    try {
+      const result = await Share.share({
+        message: t("albums.wedding.shareMessage", {
+          link: webJoinLink(wedding.qr_code_token),
+        }),
+      });
+      if (result.action === Share.sharedAction) {
+        setFlags((prev) => ({ ...prev, link: true }));
+        Haptics.selectionAsync().catch(() => {});
+      }
+    } catch {
+      // User dismissed the share sheet, not an error worth surfacing.
+    }
+  };
+
+  const shareQr = () => {
+    setFlags((prev) => ({ ...prev, qr: true }));
+    Haptics.selectionAsync().catch(() => {});
+    onOpenQr();
+  };
+
+  const rows: {
+    key: string;
+    title: string;
+    sub?: string;
+    done: boolean;
+    danger?: boolean;
+    onPress?: () => void;
+    busy?: boolean;
+    localKey?: "link" | "qr";
+  }[] = [];
+
+  if (weddingDate) {
+    rows.push({
+      key: "date",
+      title: t("albums.wedding.prepDate"),
+      sub: dateOk
+        ? undefined
+        : t("albums.wedding.prepDateSub", {
+            album: formatDate(wedding.event_date),
+            wedding: formatDate(weddingDate),
+          }),
+      done: dateOk,
+      danger: !dateOk,
+      onPress: dateOk ? undefined : fixDate,
+      busy: busyDate,
+    });
+  }
+
+  rows.push({
+    key: "filter",
+    title: t("albums.wedding.prepFilter"),
+    done: filterDone,
+    onPress: () => onOpenSettings("filter"),
+  });
+  rows.push({
+    key: "reveal",
+    title: t("albums.wedding.prepReveal"),
+    sub: revealLineFor(wedding),
+    done: revealDone,
+    onPress: () => onOpenSettings("reveal"),
+  });
+  rows.push({
+    key: "guests",
+    title: t("albums.wedding.prepGuests"),
+    sub: planned
+      ? t("albums.wedding.prepGuestsSub", {
+          limit: wedding.participant_limit ?? "∞",
+          planned,
+        })
+      : t("albums.wedding.prepGuestsSubNoPlan", {
+          limit: wedding.participant_limit ?? "∞",
+        }),
+    done: guestsDone,
+    onPress: () => onOpenSettings("guests"),
+  });
+  rows.push({
+    key: "link",
+    title: t("albums.wedding.prepLink"),
+    sub: t("albums.wedding.prepLinkSub"),
+    done: linkDone,
+    onPress: shareLink,
+    localKey: "link",
+  });
+  rows.push({
+    key: "qr",
+    title: t("albums.wedding.prepQr"),
+    sub: tables > 0 ? t("albums.wedding.prepQrSub", { count: tables }) : undefined,
+    done: qrDone,
+    onPress: shareQr,
+    localKey: "qr",
+  });
+
+  const doneCount = rows.filter((r) => r.done).length;
+
+  return (
+    <View style={styles.checkCard}>
+      <View style={styles.checkHeader}>
+        <Text style={styles.checkHeaderTitle}>{t("albums.wedding.prepTitle")}</Text>
+        <Text style={styles.checkHeaderCount}>
+          {`${doneCount}/${rows.length}`}
+        </Text>
+      </View>
+      {rows.map((row, index) => (
+        <Pressable
+          key={row.key}
+          onPress={row.onPress}
+          disabled={!row.onPress}
+          style={({ pressed }) => [
+            styles.checkRow,
+            index < rows.length - 1 && styles.checkRowDivider,
+            pressed && row.onPress ? styles.checkRowPressed : null,
+          ]}
+        >
+          <Pressable
+            onPress={() => {
+              if (row.localKey && row.done) toggleFlag(row.localKey);
+            }}
+            onLongPress={() => {
+              if (row.localKey) toggleFlag(row.localKey);
+            }}
+            hitSlop={8}
+            style={[
+              styles.checkCircle,
+              row.done ? styles.checkCircleDone : styles.checkCircleEmpty,
+            ]}
+          >
+            {row.done && <Check size={14} color={colors.white} strokeWidth={3} />}
+          </Pressable>
+          <View style={styles.checkRowBody}>
+            <Text
+              style={[
+                styles.checkRowTitle,
+                row.done && styles.checkRowTitleDone,
+                row.danger && !row.done ? { color: colors.error } : null,
+              ]}
+            >
+              {row.title}
+            </Text>
+            {row.sub ? (
+              <Text
+                style={[
+                  styles.checkRowSub,
+                  row.danger && !row.done ? { color: colors.error } : null,
+                ]}
+              >
+                {row.sub}
+              </Text>
+            ) : null}
+          </View>
+          {row.busy ? (
+            <ActivityIndicator color={colors.accent} />
+          ) : !row.done ? (
+            <ChevronRight size={18} color={colors.textTertiary} />
+          ) : null}
+        </Pressable>
+      ))}
+    </View>
+  );
+};
+
 export default function EventsScreen() {
   const router = useRouter();
   const { width, height } = useWindowDimensions();
+  const queryClient = useQueryClient();
+  const weddingDate = usePlannerStore((s) => s.weddingDate);
+  const guestEstimate = usePlannerStore((s) => s.guestEstimate);
+  const guests = useGuestsStore((s) => s.guests);
+  const seatingItems = useSeatingStore((s) => s.items);
 
   const { data: events, isLoading } = useQuery({
     queryKey: ["events"],
@@ -312,19 +665,93 @@ export default function EventsScreen() {
   const weddingEvent = useWeddingEvent(events);
 
   const list = events ?? [];
-  // Soonest to close first; memories newest first.
-  const active = list
-    .filter((e) => !isPast(e))
-    .sort((a, b) => eventTime(a) - eventTime(b));
-  const past = list.filter(isPast).sort((a, b) => eventTime(b) - eventTime(a));
+  const wedding = list.length
+    ? [...list].sort(
+        (a, b) =>
+          new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+      )[0]
+    : undefined;
+  const others = list.filter((e) => e.id !== wedding?.id);
 
-  // Portrait but chunky (wider than 9:16 so the cover reads as a photo, not a
-  // story frame), capped by screen height so the card never eats the whole
-  // viewport. The 56px it leaves behind is the peek that says "swipe".
-  const cardH = Math.min((width - SCREEN_PAD * 2 - 56) / CARD_ASPECT, height * 0.5);
-  const cardW = Math.round(cardH * CARD_ASPECT);
+  const { data: weddingDetail } = useQuery({
+    queryKey: wedding ? ["event", wedding.id] : ["event", "none"],
+    queryFn: () => eventsApi.show(wedding!.id),
+    enabled: !!wedding,
+  });
+  const uploadCount = weddingDetail?.uploadCount ?? 0;
+
+  const invited = useMemo(() => guestStats(guests).invited, [guests]);
+  const planned = guestEstimate ?? (invited > 0 ? invited : null);
+
+  const tables = useMemo(
+    () => seatingItems.filter((item) => isTable(item.kind) && item.kind !== "couple").length,
+    [seatingItems],
+  );
+
+  const dateOk = wedding && weddingDate ? wedding.event_date?.slice(0, 10) === weddingDate : false;
+
+  const nightEnd = weddingNightEnd();
+  const nightOk = nightEnd == null || nightEnd.getTime() > Date.now();
+  const showChecklist = wedding && (!dateOk || (!wedding.is_revealed && nightOk));
+
+  const [flags, setFlags] = useState<{ link?: boolean; qr?: boolean }>({});
+  const flagsKey = wedding ? `everly:camera-prep:${wedding.id}` : null;
+  // Which key the flags in state belong to: nothing is saved until it loaded,
+  // or the empty initial state would overwrite what was stored.
+  const loadedKey = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!flagsKey) return;
+    loadedKey.current = null;
+    AsyncStorage.getItem(flagsKey)
+      .then((raw) => {
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          setFlags(parsed ?? {});
+        } else {
+          setFlags({});
+        }
+      })
+      .catch(() => setFlags({}))
+      .finally(() => {
+        loadedKey.current = flagsKey;
+      });
+  }, [flagsKey]);
+
+  useEffect(() => {
+    if (flagsKey && loadedKey.current === flagsKey) {
+      AsyncStorage.setItem(flagsKey, JSON.stringify(flags)).catch(() => {});
+    }
+  }, [flagsKey, flags]);
+
+  const [panel, setPanel] = useState<Panel | null>(null);
 
   const openEvent = (id: number) => router.push(`/event/${id}`);
+  const openQr = (event: Event) =>
+    router.push(
+      `/qr?token=${encodeURIComponent(event.qr_code_token)}&name=${encodeURIComponent(event.name)}`,
+    );
+
+  const weddingDateObj = weddingDate ? parseISODate(weddingDate) : null;
+  weddingDateObj?.setHours(0, 0, 0, 0);
+  const daysToGo =
+    weddingDateObj && weddingDateObj.getTime() > Date.now()
+      ? Math.ceil((weddingDateObj.getTime() - Date.now()) / 86400000)
+      : 0;
+  const showDays = daysToGo > 0;
+
+  const heroW = width - SCREEN_PAD * 2;
+  // Other albums keep the old carousel cards.
+  const cardH = Math.min((width - SCREEN_PAD * 2 - 56) / CARD_ASPECT, height * 0.5);
+  const cardW = Math.round(cardH * CARD_ASPECT);
+  const heroH = Math.round(heroW * 0.78);
+
+  const activeOthers = others
+    .filter((e) => !isPast(e))
+    .sort((a, b) => eventTime(a) - eventTime(b));
+  const pastOthers = others
+    .filter(isPast)
+    .sort((a, b) => eventTime(b) - eventTime(a));
 
   return (
     <ScreenWrapper>
@@ -351,20 +778,42 @@ export default function EventsScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Greeting — the big stacked type would push the active carousel
-              below the fold, so it only shows when there is nothing live. */}
-          {active.length === 0 ? (
-            <View style={{ marginTop: 18, marginBottom: 26 }}>
-              <Text style={styles.greetThin}>{t(`albums.greetingFirst.${greetingPeriod()}`)}</Text>
-              <Text style={styles.greetBold}>{t(`albums.greeting.${greetingPeriod()}`)}</Text>
-              <Text style={styles.greetSub}>
-                {list.length === 0
-                  ? t("albums.startFirstGallery")
-                  : t("albums.youHaveEvents", { count: list.length })}
-              </Text>
-            </View>
-          ) : (
-            <View style={{ height: 22 }} />
+          {wedding && (
+            <>
+              <View style={{ marginTop: 18, marginBottom: 22 }}>
+                <Text style={styles.headerTitle}>{t("albums.wedding.title")}</Text>
+                {showDays && (
+                  <Text style={styles.headerSubtitle}>
+                    {t("albums.wedding.daysToGo", { count: daysToGo })}
+                  </Text>
+                )}
+              </View>
+
+              <WeddingCard
+                wedding={wedding}
+                uploadCount={uploadCount}
+                planned={planned}
+                width={heroW}
+                height={heroH}
+                onOpen={() => openEvent(wedding.id)}
+                onQr={() => openQr(wedding)}
+              />
+
+              {showChecklist && (
+                <CameraPrep
+                  wedding={wedding}
+                  uploadCount={uploadCount}
+                  planned={planned}
+                  dateOk={dateOk}
+                  weddingDate={weddingDate}
+                  flags={flags}
+                  setFlags={setFlags}
+                  tables={tables}
+                  onOpenSettings={setPanel}
+                  onOpenQr={() => openQr(wedding)}
+                />
+              )}
+            </>
           )}
 
           {list.length === 0 &&
@@ -379,14 +828,16 @@ export default function EventsScreen() {
             ) : (
               <View style={styles.preparing}>
                 <ActivityIndicator color={colors.accent} />
-                <Text style={styles.preparingText}>{t("albums.weddingAlbum.preparing")}</Text>
+                <Text style={styles.preparingText}>
+                  {t("albums.weddingAlbum.preparing")}
+                </Text>
               </View>
             ))}
 
-          {/* ── Active ── */}
-          {active.length > 0 && (
+          {/* ── Other albums: active carousel + memories ── */}
+          {activeOthers.length > 0 && (
             <>
-              <Text style={styles.sectionLabel}>{t("albums.active")}</Text>
+              <Text style={styles.sectionLabel}>{t("albums.wedding.otherAlbums")}</Text>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -396,7 +847,7 @@ export default function EventsScreen() {
                 style={styles.bleed}
                 contentContainerStyle={styles.carousel}
               >
-                {active.map((event) => (
+                {activeOthers.map((event) => (
                   <ActiveCard
                     key={event.id}
                     event={event}
@@ -409,12 +860,11 @@ export default function EventsScreen() {
             </>
           )}
 
-          {/* ── Memories ── */}
-          {past.length > 0 && (
+          {pastOthers.length > 0 && (
             <>
-              {active.length > 0 && <View style={styles.divider} />}
+              {activeOthers.length > 0 && <View style={styles.divider} />}
               <Text style={styles.sectionLabel}>{t("albums.memories")}</Text>
-              {past.map((event) => (
+              {pastOthers.map((event) => (
                 <MemoryRow
                   key={event.id}
                   event={event}
@@ -424,6 +874,16 @@ export default function EventsScreen() {
             </>
           )}
         </ScrollView>
+      )}
+
+      {wedding && panel && (
+        <EventSettingsSheet
+          visible
+          event={wedding}
+          initialPanel={panel}
+          onClose={() => setPanel(null)}
+          onDeleted={() => setPanel(null)}
+        />
       )}
     </ScreenWrapper>
   );
@@ -448,8 +908,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   wordmark: {
-    // Script runs small for its point size and sits on a slanted baseline, so it
-    // needs a bigger size, natural letterspacing and a little vertical room.
     fontFamily: "Script",
     fontSize: 48,
     lineHeight: 60,
@@ -464,27 +922,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: colors.border,
-  },
-  greetThin: {
-    fontFamily: "NewKansas-Medium",
-    fontSize: 40,
-    lineHeight: 46,
-    letterSpacing: -0.8,
-    color: colors.textPrimary,
-  },
-  greetBold: {
-    fontFamily: "NewKansas-Medium",
-    fontSize: 40,
-    lineHeight: 48,
-    letterSpacing: -0.8,
-    color: colors.textPrimary,
-  },
-  greetSub: {
-    fontFamily: "Lexend-Regular",
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.textSecondary,
-    marginTop: 10,
   },
 
   sectionLabel: {
@@ -581,7 +1018,6 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginTop: 2,
   },
-  // Tilted prints need vertical room for their corners, hence the padding.
   stripRow: {
     flexDirection: "row",
     gap: 10,
@@ -622,5 +1058,202 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.textTertiary,
     marginTop: 12,
+  },
+
+  // ─── Wedding redesign ───────────────────────────────────────────────────
+  headerTitle: {
+    fontFamily: "NewKansas-Medium",
+    fontSize: 34,
+    lineHeight: 40,
+    letterSpacing: -0.5,
+    color: colors.textPrimary,
+  },
+  headerSubtitle: {
+    fontFamily: "Lexend-Regular",
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.textSecondary,
+    marginTop: 6,
+  },
+  heroCard: {
+    borderRadius: 28,
+    overflow: "hidden",
+    backgroundColor: colors.surface2,
+    shadowColor: "#3A2E33",
+    shadowOffset: { width: 0, height: 16 },
+    shadowOpacity: 0.24,
+    shadowRadius: 24,
+    elevation: 8,
+  },
+  heroPill: {
+    position: "absolute",
+    top: 14,
+    left: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "rgba(20,12,10,0.35)",
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  heroPillText: {
+    fontFamily: "Inter-SemiBold",
+    fontSize: 11.5,
+    color: "#fff",
+  },
+  liveDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: colors.accent,
+  },
+  heroBottom: {
+    position: "absolute",
+    left: 18,
+    right: 18,
+    bottom: 18,
+  },
+  heroTitle: {
+    fontFamily: "NewKansas-Medium",
+    fontSize: 26,
+    lineHeight: 32,
+    letterSpacing: -0.3,
+    color: "#fff",
+  },
+  heroReveal: {
+    fontFamily: "Lexend-Regular",
+    fontSize: 13,
+    lineHeight: 18,
+    color: "rgba(255,255,255,0.8)",
+    marginTop: 6,
+  },
+  heroStats: {
+    flexDirection: "row",
+    gap: 16,
+    marginTop: 14,
+  },
+  heroStat: { flex: 1 },
+  heroStatValue: {
+    fontFamily: "Inter-SemiBold",
+    fontSize: 18,
+    lineHeight: 24,
+    color: "#fff",
+  },
+  heroStatLabel: {
+    fontFamily: "Lexend-Regular",
+    fontSize: 11,
+    lineHeight: 16,
+    color: "rgba(255,255,255,0.7)",
+    marginTop: 2,
+  },
+  heroButtons: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 12,
+  },
+  heroPrimary: {
+    flex: 1,
+    height: 48,
+    borderRadius: 999,
+    backgroundColor: colors.accent,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  heroPrimaryText: {
+    fontFamily: "Inter-SemiBold",
+    fontSize: 15,
+    color: colors.textPrimary,
+  },
+  heroSecondary: {
+    flex: 1,
+    height: 48,
+    borderRadius: 999,
+    backgroundColor: colors.backgroundSecondary,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  heroSecondaryText: {
+    fontFamily: "Inter-SemiBold",
+    fontSize: 15,
+    color: colors.textPrimary,
+  },
+  heroPressed: {
+    opacity: 0.7,
+  },
+
+  checkCard: {
+    backgroundColor: colors.white,
+    borderRadius: 24,
+    padding: 18,
+    marginTop: 28,
+  },
+  checkHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 12,
+  },
+  checkHeaderTitle: {
+    fontFamily: "NewKansas-Medium",
+    fontSize: 20,
+    lineHeight: 26,
+    color: colors.textPrimary,
+  },
+  checkHeaderCount: {
+    fontFamily: "Inter-Medium",
+    fontSize: 13,
+    color: colors.textSecondary,
+  },
+  checkRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: 56,
+    gap: 12,
+    paddingVertical: 10,
+  },
+  checkRowDivider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  checkRowPressed: {
+    opacity: 0.7,
+  },
+  checkRowBody: { flex: 1 },
+  checkRowTitle: {
+    fontFamily: "Lexend-Medium",
+    fontSize: 15,
+    lineHeight: 20,
+    color: colors.textPrimary,
+  },
+  checkRowTitleDone: {
+    color: colors.textSecondary,
+    textDecorationLine: "line-through",
+  },
+  checkRowSub: {
+    fontFamily: "Lexend-Regular",
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  checkCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkCircleDone: {
+    backgroundColor: colors.accent,
+    borderWidth: 1.5,
+    borderColor: colors.accent,
+  },
+  checkCircleEmpty: {
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    backgroundColor: "transparent",
   },
 });

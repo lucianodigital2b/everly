@@ -76,7 +76,7 @@ const SHOT_STOPS: (number | null)[] = [3, 5, 10, 15, 20, 25, 30, 40, 50, null];
 const isUserCancelled = (e: any) =>
   !!(e?.userCancelled ?? e?.userInfo?.userCancelled);
 
-type Panel =
+export type Panel =
   | "root"
   | "name"
   | "expires"
@@ -91,6 +91,8 @@ interface EventSettingsSheetProps {
   onClose: () => void;
   /** Fired after the event is deleted, so the screen can leave. */
   onDeleted: () => void;
+  /** Opens straight on one panel (the Photos tab checklist links into them). */
+  initialPanel?: Panel;
 }
 
 const formatDate = (value?: string | null) => {
@@ -236,6 +238,7 @@ export const EventSettingsSheet: React.FC<EventSettingsSheetProps> = ({
   event,
   onClose,
   onDeleted,
+  initialPanel = "root",
 }) => {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
@@ -244,7 +247,7 @@ export const EventSettingsSheet: React.FC<EventSettingsSheetProps> = ({
 
   const user = authStore((s: any) => s.data?.user);
 
-  const [panel, setPanel] = React.useState<Panel>("root");
+  const [panel, setPanel] = React.useState<Panel>(initialPanel);
   // Real store prices, keyed by lookupKey. The tier table's `price` is only a
   // fallback for the moment before these land (or if the store is unreachable).
   const [packPrices, setPackPrices] = React.useState<Record<string, string>>({});
@@ -260,7 +263,7 @@ export const EventSettingsSheet: React.FC<EventSettingsSheetProps> = ({
 
   React.useEffect(() => {
     if (!visible) return;
-    setPanel("root");
+    setPanel(initialPanel);
     setName(event.name);
     setCover(event.cover_image_url);
     progress.value = withTiming(1, {

@@ -64,6 +64,20 @@ import {
   type PhaseTaskEntry,
 } from '../../hooks/usePlanner';
 import { parseISODate, toISODate, usePlannerStore } from '../../zustand/planner';
+import { authStore } from '../../zustand/auth-store';
+import { firstNameOf } from '../../constants/nameSuggestions';
+
+/**
+ * The account's first name, for pre-filling "your name". The backend falls back
+ * to the email's local part (a random string for Apple's private relay) or
+ * "Everly user" when Apple sent no name, and neither is a name to pre-fill.
+ */
+const accountFirstName = (user?: { name?: string | null; email?: string | null } | null) => {
+  const name = String(user?.name ?? '').trim();
+  if (!name || name === 'Everly user') return '';
+  if (name === String(user?.email ?? '').split('@')[0]) return '';
+  return firstNameOf(name);
+};
 import { guestStats, useGuestsStore } from '../../zustand/guests';
 import { useBudgetStore, compactUsd, formatUsd, CURRENCY_SYMBOL } from '../../zustand/budget';
 import { NumericText } from '../../components/NumericText';
@@ -228,8 +242,10 @@ function SetupWizard() {
   const insets = useSafeAreaInsets();
   const store = usePlannerStore();
 
+  const user = authStore((s) => s.data?.user);
+
   const [step, setStep] = useState(0);
-  const [partnerA, setPartnerA] = useState(store.partnerA);
+  const [partnerA, setPartnerA] = useState(() => store.partnerA || accountFirstName(user));
   const [partnerB, setPartnerB] = useState(store.partnerB);
   const [date, setDate] = useState<string | null>(null);
   const [dateEstimated, setDateEstimatedDraft] = useState(false);
@@ -1218,21 +1234,9 @@ function PlanView({ onEdit }: { onEdit: () => void }) {
 
   return (
     <View style={styles.plan}>
-      {/* Header: the couple, the date and the two wedding-level actions */}
+      {/* Header: the two wedding-level actions, pushed to the right */}
       <View style={styles.planHeader}>
-        <View style={styles.planHeaderCopy}>
-          <Text style={styles.planHeaderNames} numberOfLines={1}>
-            {store.partnerA} & {store.partnerB}
-          </Text>
-          <Text style={styles.planHeaderDate}>
-            {store.dateEstimated
-              ? `~ ${parseISODate(weddingDate).toLocaleDateString(LOCALE_TAG, {
-                  month: 'short',
-                  year: 'numeric',
-                })}`
-              : formatDate(parseISODate(weddingDate))}
-          </Text>
-        </View>
+        <View style={styles.planHeaderCopy} />
         <PressableScale style={styles.planHeaderButton} onPress={pickCover} hitSlop={6}>
           <Camera size={18} color={colors.accentDeep} />
         </PressableScale>

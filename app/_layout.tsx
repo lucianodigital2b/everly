@@ -15,6 +15,12 @@ import {
 } from "@expo-google-fonts/inter";
 import { Sacramento_400Regular } from "@expo-google-fonts/sacramento";
 import {
+  CormorantGaramond_300Light,
+  CormorantGaramond_300Light_Italic,
+  CormorantGaramond_500Medium,
+  CormorantGaramond_600SemiBold_Italic,
+} from "@expo-google-fonts/cormorant-garamond";
+import {
   Lexend_400Regular,
   Lexend_500Medium,
   Lexend_700Bold,
@@ -60,6 +66,11 @@ export default function RootLayout() {
     "Lexend-Regular": Lexend_400Regular,
     "Lexend-Medium": Lexend_500Medium,
     "Lexend-Bold": Lexend_700Bold,
+    // Cinematic intro only (app/(auth)/intro.tsx).
+    "Cormorant-Light": CormorantGaramond_300Light,
+    "Cormorant-LightItalic": CormorantGaramond_300Light_Italic,
+    "Cormorant-Medium": CormorantGaramond_500Medium,
+    "Cormorant-SemiBoldItalic": CormorantGaramond_600SemiBold_Italic,
   });
 
   // Signs the user out if they revoke Sign in with Apple from iOS Settings.

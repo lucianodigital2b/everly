@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
 import { ScreenWrapper } from '../../components/ScreenWrapper';
 import { CreditCard, Bell, HelpCircle, Shield, Trash2, ChevronRight, LogOut, Sparkles, Globe } from 'lucide-react-native';
 import { loadDemoWedding } from '../../utils/devSeed';
@@ -191,6 +192,13 @@ export default function SettingsScreen() {
 
         <Text className="text-center text-textSecondary font-sansSemiBold text-xs mt-8">
           {t("settings.appVersion", { version: Constants.expoConfig?.version })}
+        </Text>
+        {/* For support and QA: which native build (runtime fingerprint) and
+            which OTA is running. "build" means no OTA has been applied. */}
+        <Text selectable className="text-center text-textTertiary font-sans text-[10px] mt-1">
+          {`runtime ${Updates.runtimeVersion ? Updates.runtimeVersion.slice(0, 7) : 'dev'} · ${
+            Updates.isEmbeddedLaunch || !Updates.updateId ? 'build' : `ota ${Updates.updateId.slice(0, 8)}`
+          }`}
         </Text>
       </ScrollView>
     </ScreenWrapper>

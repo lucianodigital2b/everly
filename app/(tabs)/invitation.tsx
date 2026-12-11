@@ -333,7 +333,7 @@ function InvitationScreen() {
 
             {/* Hero preview */}
             <View style={styles.previewWrapper}>
-              <Animated.View style={{ opacity: previewOpacity }}>
+              <Animated.View style={[styles.heroPreviewFrame, { opacity: previewOpacity }]}>
                 <ImageBackground
                   source={HEROES[selectedTheme]}
                   style={styles.heroPreview}
@@ -741,8 +741,13 @@ const styles = StyleSheet.create({
     marginTop: 4,
     alignItems: 'center',
   },
-  heroPreview: {
+  // The 60% lives on the frame: ImageBackground copies its own width to the
+  // inner image, so a % width there shrank the picture to 60% of the card.
+  heroPreviewFrame: {
     width: '60%',
+  },
+  heroPreview: {
+    width: '100%',
     aspectRatio: 9 / 16,
     borderRadius: 20,
     backgroundColor: colors.surface2,

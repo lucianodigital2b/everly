@@ -344,7 +344,7 @@ const PACKS: Record<Lang, Pack> = {
 };
 
 /** First word of the account name, which is what these templates read best with. */
-const firstNameOf = (fullName?: string | null) => {
+export const firstNameOf = (fullName?: string | null) => {
   const first = String(fullName ?? "")
     .trim()
     .split(/\s+/)[0];
