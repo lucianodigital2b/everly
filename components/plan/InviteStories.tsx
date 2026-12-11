@@ -13,6 +13,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -411,16 +412,14 @@ export function InviteStories({
         <Text style={styles.themeName}>{themeLabel}</Text>
         <Text style={styles.hint}>{t('plan.invite.hint')}</Text>
 
-        <Pressable
+        <TouchableOpacity
           onPress={handleChoose}
           accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.chooseButton,
-            pressed && styles.chooseButtonPressed,
-          ]}
+          activeOpacity={0.85}
+          style={styles.chooseButton}
         >
           <Text style={styles.chooseText}>{t('plan.invite.choose')}</Text>
-        </Pressable>
+        </TouchableOpacity>
       </View>
 
       {chosen ? (
@@ -639,9 +638,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  chooseButtonPressed: {
-    opacity: 0.85,
   },
   confirmDim: {
     ...StyleSheet.absoluteFillObject,

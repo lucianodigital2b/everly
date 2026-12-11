@@ -368,13 +368,10 @@ const WeddingCard = ({
 
   return (
     <View style={{ width }}>
-      <Pressable
+      <TouchableOpacity
+        activeOpacity={0.95}
         onPress={onOpen}
-        style={({ pressed }) => [
-          styles.heroCard,
-          { width, height },
-          pressed && { opacity: 0.95 },
-        ]}
+        style={[styles.heroCard, { width, height }]}
       >
         <Image
           source={{ uri: eventCover(wedding.cover_image_url) }}
@@ -404,20 +401,14 @@ const WeddingCard = ({
             ))}
           </View>
         </View>
-      </Pressable>
+      </TouchableOpacity>
       <View style={styles.heroButtons}>
-        <Pressable
-          onPress={onQr}
-          style={({ pressed }) => [styles.heroPrimary, pressed && styles.heroPressed]}
-        >
+        <TouchableOpacity activeOpacity={0.7} onPress={onQr} style={styles.heroPrimary}>
           <Text style={styles.heroPrimaryText}>{t("albums.wedding.shareQr")}</Text>
-        </Pressable>
-        <Pressable
-          onPress={onOpen}
-          style={({ pressed }) => [styles.heroSecondary, pressed && styles.heroPressed]}
-        >
+        </TouchableOpacity>
+        <TouchableOpacity activeOpacity={0.7} onPress={onOpen} style={styles.heroSecondary}>
           <Text style={styles.heroSecondaryText}>{t("albums.wedding.open")}</Text>
-        </Pressable>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -591,15 +582,12 @@ const CameraPrep = ({
         </Text>
       </View>
       {rows.map((row, index) => (
-        <Pressable
+        <TouchableOpacity
           key={row.key}
+          activeOpacity={0.7}
           onPress={row.onPress}
           disabled={!row.onPress}
-          style={({ pressed }) => [
-            styles.checkRow,
-            index < rows.length - 1 && styles.checkRowDivider,
-            pressed && row.onPress ? styles.checkRowPressed : null,
-          ]}
+          style={[styles.checkRow, index < rows.length - 1 && styles.checkRowDivider]}
         >
           <Pressable
             onPress={() => {
@@ -642,7 +630,7 @@ const CameraPrep = ({
           ) : !row.done ? (
             <ChevronRight size={18} color={colors.textTertiary} />
           ) : null}
-        </Pressable>
+        </TouchableOpacity>
       ))}
     </View>
   );
@@ -1180,9 +1168,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colors.textPrimary,
   },
-  heroPressed: {
-    opacity: 0.7,
-  },
 
   checkCard: {
     backgroundColor: colors.white,
@@ -1217,9 +1202,6 @@ const styles = StyleSheet.create({
   checkRowDivider: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
-  },
-  checkRowPressed: {
-    opacity: 0.7,
   },
   checkRowBody: { flex: 1 },
   checkRowTitle: {
