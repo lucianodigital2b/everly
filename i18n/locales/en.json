@@ -20,7 +20,9 @@
       "hint": "Your digital invitation, with a link to share with guests. You can change it later.",
       "choose": "Use this invitation",
       "sampleA": "Sofia",
-      "sampleB": "Daniel"
+      "sampleB": "Daniel",
+      "greatChoice": "Great choice!",
+      "greatChoiceBody": "{{theme}} will look beautiful with your names. Your invitation will be ready with your plan, with a link to send to your guests."
     },
     "guestEstimates": {
       "under50": "Under 50",

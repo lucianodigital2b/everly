@@ -20,7 +20,9 @@
       "hint": "Seu convite digital, com link pra mandar no WhatsApp. Dá pra trocar depois.",
       "choose": "Usar este convite",
       "sampleA": "Sofia",
-      "sampleB": "Daniel"
+      "sampleB": "Daniel",
+      "greatChoice": "Ótima escolha!",
+      "greatChoiceBody": "O {{theme}} vai ficar lindo com o nome de vocês. Seu convite fica pronto junto com o plano, com link pra mandar aos convidados."
     },
     "guestEstimates": {
       "under50": "Menos de 50",

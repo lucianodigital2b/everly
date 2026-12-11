@@ -17,7 +17,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
-import { ChevronLeft } from 'lucide-react-native';
+import { Check, ChevronLeft } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -27,6 +27,7 @@ import { LOCALE_TAG, t } from '../../i18n';
 import type { InvitationTheme } from '../../zustand/invitation';
 
 const STORY_MS = 5000;
+const CONFIRM_MS = 2200;
 const THEMES: InvitationTheme[] = ['rose', 'burgundy', 'ivory'];
 
 const HEROES: Record<InvitationTheme, ImageSourcePropType> = {
@@ -177,16 +178,73 @@ export function InviteStories({
   const currentTheme = THEMES[index];
   const themeLabel = t(`invitation.themes.${currentTheme}`);
 
+  // "Great choice" box: slides up after the pick, then moves on by itself
+  // (a tap anywhere moves on sooner).
+  const [chosen, setChosen] = useState<InvitationTheme | null>(null);
+  const confirmAnim = useRef(new Animated.Value(0)).current;
+  const checkAnim = useRef(new Animated.Value(0)).current;
+  const finishTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const finishedRef = useRef(false);
+  const chooseMetaRef = useRef<{ viewed: InvitationTheme[]; interactions: number } | null>(
+    null,
+  );
+
+  useEffect(
+    () => () => {
+      if (finishTimer.current) clearTimeout(finishTimer.current);
+    },
+    [],
+  );
+
+  const finishChoose = () => {
+    if (finishedRef.current || !chosen || !chooseMetaRef.current) return;
+    finishedRef.current = true;
+    if (finishTimer.current) clearTimeout(finishTimer.current);
+    onChoose(chosen, chooseMetaRef.current);
+  };
+
+  // Keeps the timer's callback on the latest finishChoose (it needs `chosen`).
+  const finishRef = useRef(finishChoose);
+  finishRef.current = finishChoose;
+
   const handleChoose = () => {
+    if (chosen) return;
     const finalViewed = viewed.includes(currentTheme)
       ? viewed
       : [...viewed, currentTheme];
 
+    stopAutoplay();
+    chooseMetaRef.current = { viewed: finalViewed, interactions: interactionsRef.current };
+    setChosen(currentTheme);
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    onChoose(currentTheme, {
-      viewed: finalViewed,
-      interactions: interactionsRef.current,
+
+    AccessibilityInfo.isReduceMotionEnabled().then((reduced) => {
+      if (reduced) {
+        confirmAnim.setValue(1);
+        checkAnim.setValue(1);
+      } else {
+        Animated.parallel([
+          Animated.spring(confirmAnim, {
+            toValue: 1,
+            damping: 16,
+            stiffness: 170,
+            mass: 0.9,
+            useNativeDriver: true,
+          }),
+          Animated.sequence([
+            Animated.delay(180),
+            Animated.spring(checkAnim, {
+              toValue: 1,
+              damping: 9,
+              stiffness: 220,
+              useNativeDriver: true,
+            }),
+          ]),
+        ]).start();
+      }
     });
+
+    finishTimer.current = setTimeout(() => finishRef.current(), CONFIRM_MS);
   };
 
   return (
@@ -364,6 +422,65 @@ export function InviteStories({
           <Text style={styles.chooseText}>{t('plan.invite.choose')}</Text>
         </Pressable>
       </View>
+
+      {chosen ? (
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={() => finishRef.current()}
+          accessibilityRole="button"
+          accessibilityLabel={t('plan.wizard.continue')}
+        >
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.confirmDim, { opacity: confirmAnim }]}
+          />
+          <Animated.View
+            style={[
+              styles.confirmBox,
+              {
+                marginBottom: insets.bottom + 16,
+                opacity: confirmAnim.interpolate({
+                  inputRange: [0, 0.4, 1],
+                  outputRange: [0, 1, 1],
+                }),
+                transform: [
+                  {
+                    translateY: confirmAnim.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [260, 0],
+                    }),
+                  },
+                ],
+              },
+            ]}
+          >
+            <Animated.View
+              style={[
+                styles.confirmCheck,
+                {
+                  opacity: checkAnim,
+                  transform: [
+                    {
+                      scale: checkAnim.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0.4, 1],
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            >
+              <Check size={26} color={Colors.white} strokeWidth={2.5} />
+            </Animated.View>
+            <Text style={styles.confirmTitle}>{t('plan.invite.greatChoice')}</Text>
+            <Text style={styles.confirmBody}>
+              {t('plan.invite.greatChoiceBody', {
+                theme: t(`invitation.themes.${chosen}`),
+              })}
+            </Text>
+          </Animated.View>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -525,6 +642,50 @@ const styles = StyleSheet.create({
   },
   chooseButtonPressed: {
     opacity: 0.85,
+  },
+  confirmDim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+  },
+  confirmBox: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 0,
+    backgroundColor: Colors.backgroundPrimary,
+    borderRadius: 28,
+    paddingHorizontal: 24,
+    paddingTop: 28,
+    paddingBottom: 28,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.18,
+    shadowRadius: 28,
+    elevation: 10,
+  },
+  confirmCheck: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: Colors.accentDeep,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  confirmTitle: {
+    fontFamily: typography.fonts.title,
+    fontSize: 26,
+    color: Colors.textPrimary,
+    textAlign: 'center',
+  },
+  confirmBody: {
+    fontFamily: typography.fonts.regular,
+    fontSize: 15,
+    lineHeight: 22,
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    marginTop: 8,
   },
   chooseText: {
     fontFamily: typography.fonts.semibold,
