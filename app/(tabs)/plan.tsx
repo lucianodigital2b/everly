@@ -94,6 +94,12 @@ import {
   type VibeField,
 } from '../../data/weddingVibe';
 import type { Vibe } from '../../zustand/planner';
+import {
+  themeForColor,
+  useInvitationStore,
+  type InvitationTheme,
+} from '../../zustand/invitation';
+import { InviteStories } from '../../components/plan/InviteStories';
 import { presentPaywallIfNotSubscribed } from '../../services/paywall';
 import { revenueCat } from '../../services/revenuecat';
 import { SourceLogo } from '../../components/SourceLogo';
@@ -150,6 +156,7 @@ const WIZARD_STEPS = [
   'type',
   'vibe',
   'season',
+  'invite',
   'guests',
   'budget',
   'booked',
@@ -263,6 +270,9 @@ function SetupWizard() {
   const [building, setBuilding] = useState(false);
   const [vibe, setVibeDraft] = useState<Vibe>(store.vibe ?? EMPTY_VIBE);
   const [source, setSource] = useState<string | null>(null);
+  const [inviteTheme, setInviteTheme] = useState<InvitationTheme | null>(
+    () => useInvitationStore.getState().theme,
+  );
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const posthog = usePostHog();
   const completedFired = useRef(false);
@@ -493,6 +503,46 @@ function SetupWizard() {
     // plan is built. Subscribers and builds without RevenueCat skip it.
     presentPaywallIfNotSubscribed('soft');
   };
+
+  if (stepId === 'invite') {
+    // Full screen, like Instagram stories: the Modal also covers the tab bar.
+    const colorHex = VIBE_COLORS.find((c) => c.id === vibe.color)?.hex ?? null;
+    return (
+      <Modal
+        visible
+        animationType="fade"
+        presentationStyle="fullScreen"
+        statusBarTranslucent
+        onRequestClose={() => setStep((prev) => prev - 1)}
+      >
+        <InviteStories
+          partnerA={partnerA.trim()}
+          partnerB={partnerB.trim()}
+          dateISO={date}
+          dateEstimated={dateEstimated}
+          initialTheme={inviteTheme ?? themeForColor(colorHex)}
+          stepLabel={t('plan.wizard.stepLabel', {
+            current: step + 1,
+            total: WIZARD_STEPS.length,
+          })}
+          onBack={() => {
+            posthog?.capture('onboarding_step_back', { from_step_id: stepId });
+            setStep((prev) => prev - 1);
+          }}
+          onChoose={(theme, meta) => {
+            setInviteTheme(theme);
+            useInvitationStore.getState().setTheme(theme);
+            posthog?.capture('onboarding_invite_chosen', {
+              theme,
+              viewed_count: meta.viewed.length,
+              interactions: meta.interactions,
+            });
+            setStep((prev) => prev + 1);
+          }}
+        />
+      </Modal>
+    );
+  }
 
   if (building) {
     return (

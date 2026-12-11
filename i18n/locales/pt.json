@@ -15,7 +15,12 @@
     },
     "invite": {
       "header": "Junto com suas famílias",
-      "request": "convidam para a celebração do seu casamento"
+      "request": "convidam para a celebração do seu casamento",
+      "title": "Escolha o seu convite",
+      "hint": "Seu convite digital, com link pra mandar no WhatsApp. Dá pra trocar depois.",
+      "choose": "Usar este convite",
+      "sampleA": "Sofia",
+      "sampleB": "Daniel"
     },
     "guestEstimates": {
       "under50": "Menos de 50",

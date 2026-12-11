@@ -15,7 +15,12 @@
     },
     "invite": {
       "header": "Together with their families",
-      "request": "invite you to celebrate their wedding"
+      "request": "invite you to celebrate their wedding",
+      "title": "Pick your invitation",
+      "hint": "Your digital invitation, with a link to share with guests. You can change it later.",
+      "choose": "Use this invitation",
+      "sampleA": "Sofia",
+      "sampleB": "Daniel"
     },
     "guestEstimates": {
       "under50": "Under 50",
