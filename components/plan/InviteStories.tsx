@@ -473,15 +473,7 @@ export function InviteStories({
             <Text style={styles.stepLabel}>{stepLabel}</Text>
           </View>
 
-          <TouchableOpacity
-            onPress={handleSkip}
-            hitSlop={12}
-            accessibilityRole="button"
-            activeOpacity={0.7}
-            style={styles.skipButton}
-          >
-            <Text style={styles.skipText}>{t('plan.invite.skip')}</Text>
-          </TouchableOpacity>
+          <View style={styles.topSpacer} />
         </View>
       </View>
 
@@ -489,14 +481,25 @@ export function InviteStories({
         <Text style={styles.themeName}>{themeLabel}</Text>
         <Text style={styles.hint}>{t('plan.invite.hint')}</Text>
 
-        <TouchableOpacity
-          onPress={handleChoose}
-          accessibilityRole="button"
-          activeOpacity={0.85}
-          style={styles.chooseButton}
-        >
-          <Text style={styles.chooseText}>{t('plan.invite.choose')}</Text>
-        </TouchableOpacity>
+        <View style={styles.actionsRow}>
+          <TouchableOpacity
+            onPress={handleSkip}
+            accessibilityRole="button"
+            activeOpacity={0.7}
+            style={styles.skipButton}
+          >
+            <Text style={styles.skipText}>{t('plan.invite.skip')}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={handleChoose}
+            accessibilityRole="button"
+            activeOpacity={0.85}
+            style={styles.chooseButton}
+          >
+            <Text style={styles.chooseText}>{t('plan.invite.choose')}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {chosen ? (
@@ -678,20 +681,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  skipButton: {
-    minWidth: 44,
-    height: 44,
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-    paddingHorizontal: 4,
-  },
-  skipText: {
-    fontFamily: typography.fonts.semibold,
-    fontSize: 15,
-    color: Colors.white,
-    textShadowColor: 'rgba(0,0,0,0.35)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
+  topSpacer: {
+    width: 44,
   },
   title: {
     fontFamily: typography.fonts.semibold,
@@ -727,8 +718,27 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 4,
   },
-  chooseButton: {
+  actionsRow: {
+    flexDirection: 'row',
+    gap: 10,
     marginTop: 16,
+  },
+  skipButton: {
+    height: 54,
+    paddingHorizontal: 24,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.7)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  skipText: {
+    fontFamily: typography.fonts.semibold,
+    fontSize: 16,
+    color: Colors.white,
+  },
+  chooseButton: {
+    flex: 1,
     height: 54,
     borderRadius: 999,
     backgroundColor: Colors.white,
