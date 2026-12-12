@@ -19,6 +19,7 @@
       "title": "Pick your invitation",
       "hint": "Your digital invitation, with a link to share with guests. You can change it later.",
       "choose": "Use this invitation",
+      "skip": "Skip",
       "sampleA": "Sofia",
       "sampleB": "Daniel",
       "greatChoice": "Great choice!",

@@ -19,6 +19,7 @@
       "title": "Escolha o seu convite",
       "hint": "Seu convite digital, com link pra mandar no WhatsApp. Dá pra trocar depois.",
       "choose": "Usar este convite",
+      "skip": "Pular",
       "sampleA": "Sofia",
       "sampleB": "Daniel",
       "greatChoice": "Ótima escolha!",

@@ -59,6 +59,8 @@ type Props = {
   initialTheme: InvitationTheme;
   stepLabel: string;
   onBack: () => void;
+  /** Leaves the step without picking a model (the theme stays unset). */
+  onSkip: (meta: { viewed: InvitationTheme[]; interactions: number }) => void;
   onChoose: (
     theme: InvitationTheme,
     meta: { viewed: InvitationTheme[]; interactions: number },
@@ -108,6 +110,7 @@ export function InviteStories({
   initialTheme,
   stepLabel,
   onBack,
+  onSkip,
   onChoose,
 }: Props) {
   const insets = useSafeAreaInsets();
@@ -252,6 +255,16 @@ export function InviteStories({
   // Keeps the timer's callback on the latest finishChoose (it needs `chosen`).
   const finishRef = useRef(finishChoose);
   finishRef.current = finishChoose;
+
+  const handleSkip = () => {
+    if (chosen || finishedRef.current) return;
+    finishedRef.current = true;
+    stopAutoplay();
+    onSkip({
+      viewed: viewed.includes(currentTheme) ? viewed : [...viewed, currentTheme],
+      interactions: interactionsRef.current,
+    });
+  };
 
   const handleChoose = () => {
     if (chosen) return;
@@ -460,7 +473,15 @@ export function InviteStories({
             <Text style={styles.stepLabel}>{stepLabel}</Text>
           </View>
 
-          <View style={styles.topSpacer} />
+          <TouchableOpacity
+            onPress={handleSkip}
+            hitSlop={12}
+            accessibilityRole="button"
+            activeOpacity={0.7}
+            style={styles.skipButton}
+          >
+            <Text style={styles.skipText}>{t('plan.invite.skip')}</Text>
+          </TouchableOpacity>
         </View>
       </View>
 
@@ -657,8 +678,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  topSpacer: {
-    width: 44,
+  skipButton: {
+    minWidth: 44,
+    height: 44,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  skipText: {
+    fontFamily: typography.fonts.semibold,
+    fontSize: 15,
+    color: Colors.white,
+    textShadowColor: 'rgba(0,0,0,0.35)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
   },
   title: {
     fontFamily: typography.fonts.semibold,

@@ -528,6 +528,13 @@ function SetupWizard() {
             posthog?.capture('onboarding_step_back', { from_step_id: stepId });
             setStep((prev) => prev - 1);
           }}
+          onSkip={(meta) => {
+            posthog?.capture('onboarding_invite_skipped', {
+              viewed_count: meta.viewed.length,
+              interactions: meta.interactions,
+            });
+            setStep((prev) => prev + 1);
+          }}
           onChoose={(theme, meta) => {
             setInviteTheme(theme);
             useInvitationStore.getState().setTheme(theme);
