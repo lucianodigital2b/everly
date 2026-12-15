@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import { router } from 'expo-router';
 import { AF_EVENTS } from './appsflyer';
 import { revenueCat } from './revenuecat';
+import { maybeRequestReview } from './storeReview';
 
 const PREMIUM_ENTITLEMENT_ID = 'premium';
 
@@ -71,7 +72,12 @@ export async function purchasePackage(pkg: any) {
   if (!isPurchasesConfigured()) {
     return { success: false, customerInfo: null };
   }
-  return revenueCat.purchasePackage(pkg);
+  const result: any = await revenueCat.purchasePackage(pkg);
+  // Right after subscribing is the best moment we get to ask for a rating.
+  if (result?.customerInfo?.entitlements?.active?.['premium']) {
+    maybeRequestReview('subscribed');
+  }
+  return result;
 }
 
 let paywallMounted = false;

@@ -30,6 +30,7 @@ import {
 } from '../../zustand/invitation';
 import { usePlannerStore } from '../../zustand/planner';
 import { saveInvitation } from '../../services/invitation';
+import { maybeRequestReview } from '../../services/storeReview';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { Check } from 'lucide-react-native';
 import { t } from '../../i18n';
@@ -219,7 +220,11 @@ function InvitationScreen() {
           link: url,
         }),
         url,
-      });
+      })
+        .then((result) => {
+          if (result.action === Share.sharedAction) maybeRequestReview('invitation_shared');
+        })
+        .catch(() => {});
     }
   };
 

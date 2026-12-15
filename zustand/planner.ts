@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { PhaseId } from '../data/weddingPlan';
 import type { VibeField } from '../data/weddingVibe';
 import { posthog } from '../services/posthog';
+import { maybeRequestReview, TASK_MILESTONES } from '../services/storeReview';
 
 export type Vibe = Record<VibeField, string | null>;
 const EMPTY_VIBE: Vibe = { color: null, season: null, style: null, honeymoon: null };
@@ -128,6 +129,11 @@ export const usePlannerStore = create<PlannerStore>()(
           }
           return { marks: { ...current.marks, [id]: pendingToDone } };
         });
+
+        if (existing?.state !== 'done') {
+          const done = Object.values(get().marks).filter((m) => m.state === 'done').length;
+          if (TASK_MILESTONES.includes(done)) maybeRequestReview('tasks_completed');
+        }
       },
 
       skip: (id) =>

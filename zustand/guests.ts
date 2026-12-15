@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { posthog } from '../services/posthog';
+import { maybeRequestReview } from '../services/storeReview';
 import { t, LOCALE_TAG } from '../i18n';
 
 // No 'declined' since 2026-11-23: a guest is either pending or confirmed.
@@ -206,6 +207,7 @@ export const useGuestsStore = create<GuestsState>()(
         if (newGuests.length > 0) {
           posthog.capture('guest_added', { source: 'import', count: newGuests.length });
         }
+        if (newGuests.length >= 5) maybeRequestReview('guests_imported');
 
         set((state) => ({
           guests: [...state.guests, ...newGuests],

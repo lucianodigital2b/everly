@@ -30,6 +30,7 @@ import { ScreenWrapper } from "../../components/ScreenWrapper";
 import { EmptyState } from "../../components/EmptyState";
 import { GlassSurface } from "../../components/GlassSurface";
 import { eventsApi, type Event, type EventPhoto } from "../../services/api";
+import { maybeRequestReview } from "../../services/storeReview";
 import { colors } from "../../constants/colors";
 import { eventCover, VINTAGE_FILTER } from "../../constants/sampleImages";
 import { t, LOCALE_TAG } from "../../i18n";
@@ -487,6 +488,7 @@ const CameraPrep = ({
       if (result.action === Share.sharedAction) {
         setFlags((prev) => ({ ...prev, link: true }));
         Haptics.selectionAsync().catch(() => {});
+        maybeRequestReview("album_link_shared");
       }
     } catch {
       // User dismissed the share sheet, not an error worth surfacing.
