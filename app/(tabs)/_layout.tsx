@@ -154,11 +154,13 @@ export default function TabLayout() {
   // `display: "none"` rather than unmounted: expo-router registers TabTriggers
   // by walking TabList's children, so dropping them would silently kill navigation.
   const pathname = usePathname();
-  const hideBar = pathname === "/create" || pathname === "/seating";
-  // The assistant FAB lives where planning happens: Home and Plan. Not over
-  // the albums' photo grid or Settings. Hidden on Plan while its setup wizard
-  // (no wedding date yet) is up, so it never competes with the wizard's CTA.
+  // Plan without a wedding date is the onboarding wizard (SetupWizard): no
+  // tabs there, the user hasn't got an app to navigate yet.
   const hasWeddingDate = usePlannerStore((s) => !!s.weddingDate);
+  const inSetupWizard = pathname === "/plan" && !hasWeddingDate;
+  const hideBar = pathname === "/create" || pathname === "/seating" || inSetupWizard;
+  // The assistant FAB lives where planning happens: Home and Plan. Not over
+  // the albums' photo grid or Settings, nor over the setup wizard.
   const showAssistant =
     pathname === "/" || (pathname === "/plan" && hasWeddingDate);
 

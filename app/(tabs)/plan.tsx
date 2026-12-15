@@ -17,7 +17,6 @@ import { PressableScale } from '../../components/home/PressableScale';
 import { t, LOCALE_TAG, LANGUAGE } from '../../i18n';
 import { communityLinkFor } from '../../constants/community';
 import { CommunityInvite } from '../../components/CommunityInvite';
-import { TAB_BAR_CLEARANCE } from '../../constants/tabBar';
 import { TaskCheck } from '../../components/TaskCheck';
 import Animated, {
   Easing,
@@ -1005,14 +1004,14 @@ function SetupWizard() {
         </View>
       </ScrollView>
 
-      {/* Pinned above the nav pill, so a long step (e.g. "how did you find
-          Everly?") never pushes the CTA under the bar. With the keyboard up the
-          bar is covered, so the footer only needs to clear the keyboard. */}
+      {/* Pinned to the bottom (the tab bar is hidden during the wizard, see
+          app/(tabs)/_layout.tsx), clearing the home indicator. With the keyboard
+          up the footer only needs to clear the keyboard. */}
       <View
         style={[
           styles.wizardFooter,
           {
-            paddingBottom: keyboardOpen ? 12 : insets.bottom + TAB_BAR_CLEARANCE + 12,
+            paddingBottom: keyboardOpen ? 12 : insets.bottom + 12,
           },
         ]}
       >
