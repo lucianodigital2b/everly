@@ -84,6 +84,15 @@
       "dreamFriendSender": "Carol",
       "dreamFriendMessage": "Melhor casamento que eu já fui na vida 🥂",
       "dreamCaption": "Imagina acordar assim no dia seguinte ao casamento.",
+      "communityTitle": "Ninguém planeja casamento sozinho",
+      "communitySubtitle": "Entra na comunidade gratuita do Everly no WhatsApp e planeja junto com quem está no mesmo momento.",
+      "communityGroupName": "Comunidade Everly",
+      "communityGroupMeta": "Grupo no WhatsApp · gratuito",
+      "communityBenefitVendors": "Indicação de fornecedor de quem já contratou",
+      "communityBenefitIdeas": "Ideias de decoração, convite e lembrancinha",
+      "communityBenefitTalk": "Pra trocar dúvida e desabafar sem julgamento",
+      "communityJoin": "Entrar no grupo grátis",
+      "communityFootnote": "É de graça. Sai quando quiser.",
       "noDateYet": "Ainda não definimos a data",
       "approxDateHint": "Mais ou menos quando?",
       "roles": {
@@ -1288,6 +1297,7 @@
     }
   },
   "settings": {
+    "community": "Comunidade Everly no WhatsApp",
     "title": "Ajustes",
     "yourAccount": "Sua conta",
     "noEmail": "-",
@@ -1579,7 +1589,9 @@
     "ctaSubscribeMonthly": "Assinar por {{price}}/mês",
     "ctaStartTrial_one": "Começar meu teste grátis de {{days}} dia",
     "ctaStartTrial_other": "Começar meu teste grátis de {{days}} dias",
-    "ctaSubscribe": "Assinar"
+    "ctaSubscribe": "Assinar",
+    "sunsetTitle": "Seu casamento, do seu jeito.",
+    "sunsetSubtitle": "Checklist, convidados, orçamento e o álbum dos convidados num lugar só."
   },
   "paywallExit": {
     "title": "Antes de ir, experimente",

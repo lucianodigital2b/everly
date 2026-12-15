@@ -6,11 +6,11 @@
  * plan name, its exact duration, the price, what the subscriber receives, the
  * renewal terms in plain language, and working Terms / Privacy links.
  *
- * The first open after onboarding runs three steps: the intro ("we want you
- * to try it for free"), the trial reminder (the bell), then the plans. Later
- * opens (including the hard gate) start on the plans. A default plan without
- * a free trial skips the reminder: it would promise a reminder for a trial
- * that does not exist.
+ * The first open after onboarding runs two steps: the intro ("we want you
+ * to try it for free"), then the plans. Later opens (including the hard gate)
+ * start on the plans. The trial-reminder step (1, the bell) is off since
+ * 11/12/2026: the app no longer sends a "trial ends tomorrow" notification,
+ * so nothing on screen may promise one.
  */
 import {
   useCallback,
@@ -34,10 +34,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import * as Notifications from 'expo-notifications';
-
-// PermissionResponse (expo-modules-core) doesn't resolve for tsc here.
-type Perm = { granted: boolean; canAskAgain: boolean };
 import Animated, {
   FadeIn,
   FadeOut,
@@ -63,8 +59,9 @@ import { PaywallLinks } from '../components/paywall/PaywallLinks';
 import { NoPaymentDue } from '../components/paywall/NoPaymentDue';
 import { PriceLine } from '../components/paywall/PriceLine';
 import { ExitOffer } from '../components/paywall/ExitOffer';
+import { PaywallSunset } from '../components/paywall/PaywallSunset';
+import { usePaywallVariant } from '../hooks/usePaywallVariant';
 import { usePostHog } from 'posthog-react-native';
-import { scheduleTrialReminder } from '../services/trialReminder';
 import { t, LOCALE_TAG } from '../i18n';
 
 /** The plans this screen sells, in display order. */
@@ -113,6 +110,8 @@ export default function PaywallScreen() {
   const [busy, setBusy] = useState<null | 'purchase' | 'restore'>(null);
   const loadAttempt = useRef(0);
   const posthog = usePostHog();
+  // A/B test (PostHog flag `paywall-variant`): null while the flag loads.
+  const variant = usePaywallVariant();
 
   // Exit offer: the annual plan with a free trial, shown once per visit when
   // the soft paywall is closed. Off unless the `premium_exit` offering exists
@@ -136,15 +135,18 @@ export default function PaywallScreen() {
     return () => setPaywallMounted(false);
   }, []);
 
+  // Events wait for the variant, so they carry the `paywall_variant` property.
   useEffect(() => {
-    if (paywallOpenedFired.current) return;
+    if (variant === null || paywallOpenedFired.current) return;
     paywallOpenedFired.current = true;
     posthog?.capture('paywall_opened', { paywall_mode: paywallMode });
-  }, [paywallMode, posthog]);
+  }, [variant, paywallMode, posthog]);
 
   useEffect(() => {
+    // The sunset variant is a single screen: no steps to report.
+    if (variant !== 'control') return;
     posthog?.capture('paywall_step_viewed', { step });
-  }, [step, posthog]);
+  }, [variant, step, posthog]);
 
   // Hard mode: Android's back button must not dismiss the wall either.
   useEffect(() => {
@@ -228,14 +230,14 @@ export default function PaywallScreen() {
   }, [loadOfferings, introSeen]);
 
   useEffect(() => {
-    if (paywallViewedFired.current || !packages || packages.length === 0) return;
+    if (variant === null || paywallViewedFired.current || !packages || packages.length === 0) return;
     paywallViewedFired.current = true;
     posthog?.capture('paywall_viewed', {
       paywall_mode: paywallMode,
       plan_count: packages.length,
       plans: packages.map((p) => p.identifier),
     });
-  }, [packages, paywallMode, posthog]);
+  }, [variant, packages, paywallMode, posthog]);
 
   const selected = useMemo(
     () => packages?.find((p) => p.identifier === selectedId) ?? null,
@@ -311,13 +313,6 @@ export default function PaywallScreen() {
             product: pkg.product.identifier,
           });
         }
-        if (pkgTrial) {
-          // The reminder the timeline promised. Fire and forget.
-          scheduleTrialReminder({
-            trialDays: pkgTrial,
-            price: pkg.product.priceString,
-          });
-        }
         closeAfterSuccess();
       } else if (result?.error?.userCancelled) {
         posthog?.capture('paywall_purchase_cancelled', planProps(pkg, offer));
@@ -390,17 +385,6 @@ export default function PaywallScreen() {
     }
   }
 
-  async function handleReminderPermission() {
-    try {
-      const perm = (await Notifications.getPermissionsAsync()) as Perm;
-      if (!perm.granted && perm.canAskAgain) {
-        await Notifications.requestPermissionsAsync();
-      }
-    } catch (e) {
-      console.warn('[Paywall] reminder permission failed', e);
-    }
-  }
-
   function handleSelectPlan(pkg: PurchasesPackage) {
     if (pkg.identifier === selectedId) return;
     Haptics.selectionAsync();
@@ -409,16 +393,13 @@ export default function PaywallScreen() {
   }
 
   function goBack() {
-    if (step === 2 && selectedTrial) setStep(1);
-    else setStep(0);
+    setStep(0);
   }
 
   async function handlePrimaryPress() {
     if (step === 0) {
       Haptics.selectionAsync();
-      setStep(selectedTrial ? 1 : 2);
-    } else if (step === 1) {
-      await handleReminderPermission();
+      // The trial-reminder step (1) is off: no trial-ending notification is sent.
       setStep(2);
     } else {
       await handlePurchase();
@@ -460,22 +441,27 @@ export default function PaywallScreen() {
     return t('paywall.priceLine', { price, period });
   }, [selected, selectedTrial]);
 
-  let ctaLabel = t('paywall.ctaContinue');
-  if (step === 1) {
-    ctaLabel = t('paywall.ctaContinueFree');
-  } else if (step === 2 && selected) {
+  // Label of the buy button once a plan is on screen (step 2, and the sunset variant).
+  let planCtaLabel = t('paywall.ctaContinue');
+  if (selected) {
     if (selected.packageType === PACKAGE_TYPE.MONTHLY) {
-      ctaLabel = t('paywall.ctaSubscribeMonthly', {
+      planCtaLabel = t('paywall.ctaSubscribeMonthly', {
         price: selected.product.priceString,
       });
     } else if (selectedTrial) {
-      ctaLabel = t('paywall.ctaStartTrial', {
+      planCtaLabel = t('paywall.ctaStartTrial', {
         count: selectedTrial,
         days: selectedTrial,
       });
     } else {
-      ctaLabel = t('paywall.ctaSubscribe');
+      planCtaLabel = t('paywall.ctaSubscribe');
     }
+  }
+  let ctaLabel = t('paywall.ctaContinue');
+  if (step === 1) {
+    ctaLabel = t('paywall.ctaContinueFree');
+  } else if (step === 2 && selected) {
+    ctaLabel = planCtaLabel;
   }
 
   const hasPlans = !!packages && packages.length > 0;
@@ -484,6 +470,52 @@ export default function PaywallScreen() {
   // The intro photo runs edge to edge up to the top of the screen, with the
   // close and restore buttons floating over it.
   const introBleed = step === 0 && !loadFailed && packages?.length !== 0;
+
+  const exitOffer =
+    exitOfferOpen && exitPkg && exitTrial ? (
+      <ExitOffer
+        pkg={exitPkg}
+        fullPricePkg={packages?.find((p) => p.packageType === PACKAGE_TYPE.ANNUAL) ?? null}
+        trialDays={exitTrial}
+        busy={busy}
+        onStart={() => handlePurchase(exitPkg)}
+        onClose={handleClose}
+        onRestore={handleRestore}
+      />
+    ) : null;
+
+  // Waiting for the flag (at most 1.5 s): a blank screen, so neither layout flashes.
+  if (variant === null) {
+    return (
+      <View style={[styles.screen, styles.variantLoading]}>
+        <StatusBar style="dark" />
+        <ActivityIndicator color={Colors.accent} />
+      </View>
+    );
+  }
+
+  if (variant === 'sunset') {
+    return (
+      <View style={styles.screen}>
+        <PaywallSunset
+          packages={packages}
+          selectedId={selectedId}
+          onSelect={handleSelectPlan}
+          ctaLabel={planCtaLabel}
+          onPurchase={() => handlePurchase()}
+          busy={busy}
+          onRestore={handleRestore}
+          onClose={handleClose}
+          closeReady={closeReady}
+          canClose={!hard}
+          loadFailed={loadFailed || packages?.length === 0}
+          retry={loadOfferings}
+          getTrialDays={trialDays}
+        />
+        {exitOffer}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.screen}>
@@ -641,22 +673,16 @@ export default function PaywallScreen() {
         )}
       </View>
 
-      {exitOfferOpen && exitPkg && exitTrial ? (
-        <ExitOffer
-          pkg={exitPkg}
-          fullPricePkg={packages?.find((p) => p.packageType === PACKAGE_TYPE.ANNUAL) ?? null}
-          trialDays={exitTrial}
-          busy={busy}
-          onStart={() => handlePurchase(exitPkg)}
-          onClose={handleClose}
-          onRestore={handleRestore}
-        />
-      ) : null}
+      {exitOffer}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  variantLoading: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   screen: {
     flex: 1,
     backgroundColor: Colors.backgroundPrimary,

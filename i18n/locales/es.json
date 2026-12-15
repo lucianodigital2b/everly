@@ -84,6 +84,15 @@
       "dreamFriendSender": "Jess",
       "dreamFriendMessage": "La mejor boda a la que he ido 🥂",
       "dreamCaption": "Imagina despertar con esto el día después de tu boda.",
+      "communityTitle": "Nadie planea una boda solo",
+      "communitySubtitle": "Entra a la comunidad gratuita de Everly en WhatsApp y planea junto a personas que están en el mismo momento.",
+      "communityGroupName": "Comunidad Everly",
+      "communityGroupMeta": "Grupo de WhatsApp · gratuito",
+      "communityBenefitVendors": "Recomendaciones de proveedores de quienes ya contrataron",
+      "communityBenefitIdeas": "Ideas de decoración, invitaciones y recuerdos",
+      "communityBenefitTalk": "Para resolver dudas y desahogarte sin que te juzguen",
+      "communityJoin": "Entrar al grupo gratis",
+      "communityFootnote": "Es gratis. Sal cuando quieras.",
       "noDateYet": "Aún no definimos una fecha",
       "approxDateHint": "¿Más o menos cuándo?",
       "roles": {
@@ -1286,6 +1295,7 @@
     }
   },
   "settings": {
+    "community": "Comunidad Everly en WhatsApp",
     "title": "Ajustes",
     "yourAccount": "Tu cuenta",
     "noEmail": "-",

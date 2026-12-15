@@ -6,6 +6,9 @@ import * as Updates from 'expo-updates';
 import { ScreenWrapper } from '../../components/ScreenWrapper';
 import { CreditCard, Bell, HelpCircle, Shield, Trash2, ChevronRight, LogOut, Sparkles, Globe } from 'lucide-react-native';
 import { loadDemoWedding } from '../../utils/devSeed';
+import { usePostHog } from 'posthog-react-native';
+import { WhatsAppGlyph } from '../../components/CommunityInvite';
+import { communityLinkFor } from '../../constants/community';
 import { colors } from '../../constants/colors';
 import { authApi } from '../../services/api';
 import { wipeLocalData } from '../../utils/wipeLocalData';
@@ -15,6 +18,9 @@ import actions from '../../zustand/auth-store/actions';
 import { t, LANGUAGE, LANGUAGE_CHOICE, DEVICE_LANGUAGE, setAppLanguage, type AppLanguage } from '../../i18n';
 
 const LANGUAGE_NAMES: Record<AppLanguage, string> = { en: 'English', pt: 'Português', es: 'Español' };
+
+// WhatsApp brand green on the glyph; SettingItem's colour prop is ignored.
+const WhatsAppIcon = ({ size }: { size?: number }) => <WhatsAppGlyph size={size} color="#25D366" />;
 
 const SUPPORT_EMAIL = 'luciano@getclevernote.app';
 const PRIVACY_URL = 'https://everly.koffeecode.com/privacy';
@@ -58,6 +64,17 @@ export default function SettingsScreen() {
   const { logout } = actions(dispatch);
   const user = authStore((s) => s.data?.user);
   const { openCustomerCenter } = useRevenueCat();
+  const posthog = usePostHog();
+  // Same group as the onboarding step; hidden in languages without a link.
+  const communityUrl = communityLinkFor(LANGUAGE);
+
+  const handleCommunity = () => {
+    if (!communityUrl) return;
+    posthog?.capture('community_join_tapped', { placement: 'settings', language: LANGUAGE });
+    Linking.openURL(communityUrl).catch(() => {
+      posthog?.capture('community_open_failed', { placement: 'settings' });
+    });
+  };
 
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -157,6 +174,9 @@ export default function SettingsScreen() {
         </View>
 
         <View className="bg-backgroundSecondary rounded-3xl p-6 mb-6" style={CARD_SHADOW}>
+          {communityUrl ? (
+            <SettingItem icon={WhatsAppIcon} label={t("settings.community")} onPress={handleCommunity} />
+          ) : null}
           <SettingItem icon={CreditCard} label={t("settings.purchases")} onPress={openCustomerCenter} />
           <SettingItem icon={Bell} label={t("settings.notifications")} onPress={() => Linking.openSettings()} />
           {/* In-app language: saved by setAppLanguage, which reloads the app in it. */}

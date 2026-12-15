@@ -14,7 +14,9 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PressableScale } from '../../components/home/PressableScale';
-import { t, LOCALE_TAG } from '../../i18n';
+import { t, LOCALE_TAG, LANGUAGE } from '../../i18n';
+import { communityLinkFor } from '../../constants/community';
+import { CommunityInvite } from '../../components/CommunityInvite';
 import { TAB_BAR_CLEARANCE } from '../../constants/tabBar';
 import { TaskCheck } from '../../components/TaskCheck';
 import Animated, {
@@ -148,7 +150,7 @@ const budgetStopIndex = (amount: number) => {
 const budgetDigits = (n: number) => formatUsd(n).replace(CURRENCY_SYMBOL, '').trim();
 const BUDGET_FONT = 56;
 const NONE_BOOKED = 'none_booked';
-const WIZARD_STEPS = [
+const ALL_WIZARD_STEPS = [
   'role',
   'couple',
   'date',
@@ -161,9 +163,14 @@ const WIZARD_STEPS = [
   'booked',
   'worry',
   'dream',
+  'community',
   'source',
 ] as const;
-type WizardStep = typeof WIZARD_STEPS[number];
+type WizardStep = typeof ALL_WIZARD_STEPS[number];
+// The WhatsApp community step only shows where its language has an invite link.
+const WIZARD_STEPS: readonly WizardStep[] = ALL_WIZARD_STEPS.filter(
+  (id) => id !== 'community' || communityLinkFor(LANGUAGE) !== null,
+);
 
 const ROLE_OPTIONS: {
   id: string;
@@ -953,6 +960,10 @@ function SetupWizard() {
         )}
 
         {stepId === 'dream' && <DreamNotifications />}
+
+        {stepId === 'community' && (
+          <CommunityInvite onJoined={() => setStep((prev) => prev + 1)} />
+        )}
 
         {stepId === 'source' && (
           <View style={styles.setup}>

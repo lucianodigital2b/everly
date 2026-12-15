@@ -93,6 +93,9 @@ export default function RootLayout() {
   // Local reminder the day before each payment/installment, kept in step with
   // the budget. Tapping one opens the Payments tab.
   useEffect(() => {
+    // The "trial ends tomorrow" notification is off (11/12/2026). Drop the one
+    // older builds already scheduled on this device.
+    Notifications.cancelScheduledNotificationAsync("trial-reminder").catch(() => {});
     const stopSync = startPaymentReminderSync();
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
       const data = response.notification.request.content.data as { type?: string } | undefined;

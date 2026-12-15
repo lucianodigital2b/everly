@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { LockOpen, Bell, Star } from 'lucide-react-native';
+import { LockOpen, Star } from 'lucide-react-native';
 import { colors as Colors } from '../../constants/colors';
 import { typography } from '../../constants/typography';
 import { t } from '../../i18n';
@@ -20,16 +20,8 @@ export function TrialTimeline({ trialDays, price, date }: Props) {
       last: false,
       accent: false,
     },
-    {
-      icon: Bell,
-      title:
-        trialDays > 1
-          ? t('trialTimeline.reminderTitleDay', { day: trialDays - 1 })
-          : t('trialTimeline.reminderTitleTonight'),
-      body: t('trialTimeline.reminderBody'),
-      last: false,
-      accent: false,
-    },
+    // No "reminder before the trial ends" row: that notification is off
+    // (11/12/2026), so the timeline must not promise it.
     {
       icon: Star,
       title: t('trialTimeline.startTitle', { day: trialDays }),
