@@ -4,8 +4,9 @@ import { I18nManager, NativeModules, Platform } from 'react-native';
 
 import en from './locales/en.json';
 import pt from './locales/pt.json';
+import es from './locales/es.json';
 
-export type AppLanguage = 'en' | 'pt';
+export type AppLanguage = 'en' | 'pt' | 'es';
 
 // The device's preferred locale tag ("pt-BR", "en_US").
 // expo-localization is required lazily: in a binary built before it was added
@@ -44,9 +45,13 @@ function deviceLocaleTag(): string {
 }
 
 // The device language, read once at startup. Portuguese (any region) gets pt-BR
-// copy; everything else gets English.
+// copy, Spanish (any region) gets neutral Latin American Spanish; everything
+// else gets English.
 function deviceLanguage(): AppLanguage {
-  return deviceLocaleTag().toLowerCase().startsWith('pt') ? 'pt' : 'en';
+  const tag = deviceLocaleTag().toLowerCase();
+  if (tag.startsWith('pt')) return 'pt';
+  if (tag.startsWith('es')) return 'es';
+  return 'en';
 }
 
 // The language picked in Settings, kept in a small file. It has to be read
@@ -64,7 +69,7 @@ function storedLanguage(): AppLanguage | null {
     const file = languageFile();
     if (!file.exists) return null;
     const value = String(file.textSync()).trim();
-    return value === 'en' || value === 'pt' ? value : null;
+    return value === 'en' || value === 'pt' || value === 'es' ? value : null;
   } catch {
     return null;
   }
@@ -75,13 +80,20 @@ export const DEVICE_LANGUAGE: AppLanguage = deviceLanguage();
 export const LANGUAGE_CHOICE: AppLanguage | null = storedLanguage();
 export const LANGUAGE: AppLanguage = LANGUAGE_CHOICE ?? DEVICE_LANGUAGE;
 /** BCP 47 tag for dates and numbers (toLocaleDateString, Intl). */
-export const LOCALE_TAG = LANGUAGE === 'pt' ? 'pt-BR' : 'en-US';
+// Spanish keeps the phone's own region (es-MX, es-ES, es-CO) when the phone is in
+// Spanish, and falls back to es-MX when Spanish was picked in Settings.
+function spanishLocaleTag(): string {
+  const tag = deviceLocaleTag().replace(/_/g, '-');
+  return /^es(-|$)/i.test(tag) ? tag : 'es-MX';
+}
+export const LOCALE_TAG =
+  LANGUAGE === 'pt' ? 'pt-BR' : LANGUAGE === 'es' ? spanishLocaleTag() : 'en-US';
 
 // Initialised synchronously at import, so modules that build copy at load time
 // (the plan's task list, option labels) can call i18n.t() right after importing
 // this file.
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, pt: { translation: pt } },
+  resources: { en: { translation: en }, pt: { translation: pt }, es: { translation: es } },
   lng: LANGUAGE,
   fallbackLng: 'en',
   initAsync: false,

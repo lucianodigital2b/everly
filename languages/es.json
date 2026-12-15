@@ -1,0 +1,8 @@
+{
+  "CFBundleDisplayName": "Everly",
+  "NSCameraUsageDescription": "Everly necesita acceso a tu cámara para tomar fotos en los eventos.",
+  "NSMicrophoneUsageDescription": "Everly necesita acceso a tu micrófono para grabar videos.",
+  "NSPhotoLibraryUsageDescription": "Everly necesita acceso a tus fotos para subirlas a los eventos.",
+  "NSUserNotificationsUsageDescription": "Everly necesita enviarte notificaciones sobre novedades y revelaciones de tus eventos.",
+  "NSUserTrackingUsageDescription": "Everly usa esto para medir el rendimiento de sus anuncios y mejorar tu experiencia. Tus datos nunca se venden."
+}

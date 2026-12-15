@@ -1,0 +1,1852 @@
+{
+  "plan": {
+    "building": {
+      "title": "Creando tu plan…",
+      "mappingTasks_one": "Asignando {{count}} tarea a tu fecha",
+      "mappingTasks_other": "Asignando {{count}} tareas a tu fecha",
+      "splittingBudget": "Dividiendo tu presupuesto en 9 categorías",
+      "settingUpBudget": "Preparando tu presupuesto",
+      "creatingGuestGroups": "Creando grupos de invitados para {{names}}",
+      "markingBooked": "Marcando lo que ya reservaste",
+      "savingVibe": "Guardando el estilo de tu boda",
+      "readingAnswers": "Leyendo tus respuestas",
+      "buildingTimeline": "Organizando tu cronograma mes a mes",
+      "designingInvite": "Diseñando tu invitación"
+    },
+    "invite": {
+      "header": "Junto con sus familias",
+      "request": "te invitan a celebrar su boda",
+      "title": "Elige tu invitación",
+      "hint": "Tu invitación digital, con un enlace para compartir con tus invitados. Puedes cambiarla después.",
+      "choose": "Usar esta invitación",
+      "skip": "Omitir",
+      "sampleA": "Sofía",
+      "sampleB": "Daniel",
+      "greatChoice": "¡Buena elección!",
+      "greatChoiceBody": "{{theme}} se verá hermoso con sus nombres. Tu invitación estará lista con tu plan, con un enlace para enviar a tus invitados."
+    },
+    "guestEstimates": {
+      "under50": "Menos de 50",
+      "from50to100": "50-100",
+      "from100to150": "100-150",
+      "from150to200": "150-200",
+      "over200": "200+"
+    },
+    "wizard": {
+      "stepLabel": "Paso {{current}} de {{total}}",
+      "step0Title": "¿Quiénes se casan?",
+      "step0Subtitle": "Agrega a la pareja.",
+      "yourName": "Tu nombre",
+      "yourFirstNamePlaceholder": "Tu primer nombre",
+      "partnerName": "Nombre de tu pareja",
+      "partnerFirstNamePlaceholder": "Primer nombre de tu pareja",
+      "skipForNow": "Omitir por ahora",
+      "step1Title": "¿Cuándo es el gran día?",
+      "step1Subtitle": "Elige la fecha para tu cuenta regresiva y cronograma.",
+      "weddingDate": "Fecha de la boda",
+      "selectDate": "Selecciona una fecha",
+      "step2Title": "¿Cuál es el estilo?",
+      "step2Subtitle": "Elige un color principal y un estilo. Puedes cambiarlos cuando quieras.",
+      "mainColor": "Color principal",
+      "style": "Estilo",
+      "step3Title": "Temporada y luna de miel",
+      "step3Subtitle": "Adivinamos la temporada según tu fecha.",
+      "season": "Temporada",
+      "dreamHoneymoon": "Luna de miel soñada",
+      "step4Title": "¿Cuántos invitados, más o menos?",
+      "step4Subtitle": "Esto te ayuda a vigilar el margen de tu lista.",
+      "step5Title": "¿Cuál es tu presupuesto total?",
+      "step5Subtitle": "Puedes cambiarlo después en Presupuesto.",
+      "budgetPlaceholder": "ej. 15000",
+      "notSureYet": "Aún no lo sé",
+      "step6Title": "¿Ya reservaste algo?",
+      "step6Subtitle": "Selecciona lo que ya esté reservado y marcaremos esas tareas como hechas.",
+      "nothingYet": "Nada todavía",
+      "continue": "Continuar",
+      "buildMyPlan": "Crear mi plan",
+      "step7Title": "¿Cómo supiste de Everly?",
+      "step7Subtitle": "Un toque y nos ayudas mucho.",
+      "sourceAppStore": "Búsqueda en App Store",
+      "sourceFriend": "Un amigo o familiar",
+      "sourceOther": "Otro",
+      "roleTitle": "¿Quién está planeando?",
+      "roleSubtitle": "Adaptaremos el plan a ti.",
+      "typeTitle": "¿Qué tipo de boda?",
+      "typeSubtitle": "Elige el más parecido.",
+      "worryTitle": "¿Qué te preocupa más?",
+      "worrySubtitle": "Le prestaremos atención primero.",
+      "dreamTitle": "El día después",
+      "dreamNow": "ahora",
+      "dreamEverlyMessage": "248 fotos de tus invitados están listas 📸",
+      "dreamMomSender": "Mamá",
+      "dreamMomMessage": "Sigo llorando. Todo fue perfecto 😭",
+      "dreamInstagramMessage": "¡Tu publicación de boda acaba de alcanzar 1,284 me gusta!",
+      "dreamFriendSender": "Jess",
+      "dreamFriendMessage": "La mejor boda a la que he ido 🥂",
+      "dreamCaption": "Imagina despertar con esto el día después de tu boda.",
+      "noDateYet": "Aún no definimos una fecha",
+      "approxDateHint": "¿Más o menos cuándo?",
+      "roles": {
+        "bride": "La novia",
+        "groom": "El novio",
+        "both": "Ambos",
+        "planner": "Planificador de bodas",
+        "family": "Familiar o amigo"
+      },
+      "types": {
+        "civil_party": "Ceremonia civil + recepción",
+        "religious_party": "Ceremonia religiosa + recepción",
+        "mini": "Mini boda",
+        "civil_only": "Solo la ceremonia civil",
+        "destination": "Boda de destino",
+        "elopement": "Fuga"
+      },
+      "worries": {
+        "budget": "Pasarse del presupuesto",
+        "forgetting": "Olvidar algo importante",
+        "guests": "La lista de invitados y la familia",
+        "time": "No tener suficiente tiempo",
+        "photos": "No conseguir las fotos de los invitados",
+        "vendors": "Encontrar buenos proveedores"
+      }
+    },
+    "form": {
+      "title": "Planifica tu boda",
+      "subtitle": "Agrega a la pareja y el gran día.",
+      "saveChanges": "Guardar cambios"
+    },
+    "cancel": "Cancelar",
+    "progress": {
+      "tasks": "Tareas",
+      "guests": "Invitados",
+      "budget": "Presupuesto",
+      "add": "Agregar",
+      "set": "Establecer",
+      "yourList": "tu lista",
+      "ofPlanned": "de ~{{count}} planeados",
+      "attending": "asistiendo",
+      "essentialsLeft": "{{count}} esenciales restantes",
+      "noEssentialsLeft": "sin esenciales restantes",
+      "ofTotal": "de {{total}}",
+      "yourBudget": "tu presupuesto"
+    },
+    "overdueText_one": "{{count}} tarea de fases anteriores sigue abierta",
+    "overdueText_other": "{{count}} tareas de fases anteriores siguen abiertas",
+    "next": {
+      "upNextLabel": "A CONTINUACIÓN",
+      "markDone": "Marcar como hecho"
+    },
+    "about": {
+      "title": "Sobre nuestra boda",
+      "add": "Agregar",
+      "clear": "Limpiar"
+    },
+    "timelineCard": {
+      "title": "Cronograma",
+      "subtitle": "Cada tarea por fecha, filtra por estado"
+    },
+    "phase": {
+      "now": "Ahora",
+      "overdueTag": "{{count}} atrasadas",
+      "addTask": "Agregar tarea"
+    },
+    "taskRow": {
+      "essential": "Esencial",
+      "skipped": "Omitida"
+    },
+    "resetAlert": {
+      "title": "¿Restablecer plan?",
+      "message": "Esto borrará todo el progreso y los detalles de la planificación."
+    },
+    "reset": "Restablecer plan"
+  },
+  "task": {
+    "headerTitle": "Tarea",
+    "notFound": "Tarea no encontrada",
+    "removeAlert": {
+      "title": "¿Quitar tarea?",
+      "message": "Esto no se puede deshacer.",
+      "cancel": "Cancelar",
+      "remove": "Quitar"
+    },
+    "essential": "Esencial",
+    "status": {
+      "done": "Hecha ✓",
+      "markDone": "Marcar como hecha",
+      "unskip": "No omitir",
+      "skip": "Omitir"
+    },
+    "tip": "Consejo",
+    "custom": {
+      "taskTitle": "Título de la tarea",
+      "taskTitlePlaceholder": "Título de la tarea",
+      "phase": "Fase"
+    },
+    "notes": "Notas",
+    "notesPlaceholder": "Agrega detalles, enlaces, pronunciaciones...",
+    "costs": {
+      "title": "Costos",
+      "planned": "Planeado para esta categoría: {{amount}}",
+      "expenseAmount": "{{estimated}} · pagado {{paid}}",
+      "addCost": "Agregar costo"
+    }
+  },
+  "taskNew": {
+    "headerTitle": "Nueva tarea",
+    "taskTitle": "Título de la tarea",
+    "taskTitlePlaceholder": "ej. Pídele una foto familiar a la tía Beth",
+    "phase": "Fase",
+    "addTask": "Agregar tarea"
+  },
+  "timeline": {
+    "headerTitle": "Cronograma",
+    "emptyTitle": "Primero establece la fecha de tu boda",
+    "goToPlan": "Ir al plan",
+    "summaryDone": "{{done}} de {{total}} hechas",
+    "summaryEssentialsLeft": " · quedan {{count}} esenciales",
+    "filters": {
+      "toDo": "Por hacer ({{count}})",
+      "done": "Hechas ({{count}})",
+      "all": "Todas ({{count}})"
+    },
+    "essentialsToggle": "Esenciales",
+    "jumpChip": "{{title}} · {{count}}",
+    "now": "Ahora",
+    "overdueTag": "{{count}} atrasadas",
+    "upNext": "A CONTINUACIÓN",
+    "markDone": "Marcar como hecha",
+    "skip": "Omitir",
+    "emptyTodo": "Todo listo aquí",
+    "emptyOther": "Nada aquí",
+    "essential": "Esencial",
+    "addTask": "+ Agregar tarea"
+  },
+  "weddingPlan": {
+    "phases": {
+      "p12": {
+        "title": "10-12+ meses antes",
+        "subtitle": "Planificación general y reservas"
+      },
+      "p7": {
+        "title": "7-9 meses antes",
+        "subtitle": "Asegura a tus proveedores clave"
+      },
+      "p4": {
+        "title": "4-6 meses antes",
+        "subtitle": "Detalles y decisiones finales"
+      },
+      "p2": {
+        "title": "2-3 meses antes",
+        "subtitle": "Trámites, invitaciones y pruebas"
+      },
+      "p1": {
+        "title": "Último mes",
+        "subtitle": "Finaliza todo y disfruta"
+      },
+      "w2": {
+        "title": "Últimas 2 semanas",
+        "subtitle": "Cierra los últimos detalles"
+      },
+      "d0": {
+        "title": "Día de la boda",
+        "subtitle": "Vive el momento y celebra"
+      },
+      "after": {
+        "title": "Después de la boda",
+        "subtitle": "Agradecimientos, fotos y nuevos nombres"
+      }
+    },
+    "categories": {
+      "planning": "Planificación",
+      "ceremony": "Ceremonia",
+      "reception": "Recepción",
+      "photo": "Foto",
+      "music": "Música",
+      "attire": "Vestuario",
+      "beauty": "Belleza",
+      "flowers": "Flores",
+      "paper": "Papelería",
+      "legal": "Legal",
+      "rings": "Anillos",
+      "honeymoon": "Luna de miel",
+      "guests": "Invitados",
+      "camera": "Cámara"
+    },
+    "tasks": {
+      "set_budget": {
+        "title": "Establecer presupuesto total",
+        "tip": "Decide cuánto puedes gastar antes de reservar a cualquier proveedor.",
+        "actionLabel": "Abrir presupuesto"
+      },
+      "draft_guest_list": {
+        "title": "Borrador de lista de invitados",
+        "tip": "Haz un cálculo aproximado temprano para que las cotizaciones del lugar y el banquete sean realistas.",
+        "actionLabel": "Abrir lista de invitados"
+      },
+      "choose_wedding_date": {
+        "title": "Elegir la fecha de la boda",
+        "tip": "Elige una fecha que funcione para sus familias y para el lugar que quieren sí o sí."
+      },
+      "book_ceremony_venue": {
+        "title": "Reservar lugar de la ceremonia",
+        "tip": "Reserva el lugar donde dirán sus votos.",
+        "actionLabel": "Agregar costo"
+      },
+      "book_reception_venue": {
+        "title": "Reservar lugar de la recepción",
+        "tip": "Asegura el espacio para la cena y el baile, si es distinto de la ceremonia.",
+        "actionLabel": "Agregar costo"
+      },
+      "hire_planner": {
+        "title": "Contratar wedding planner",
+        "tip": "Un planificador puede ahorrarte tiempo y reducir el estrés si el presupuesto lo permite."
+      },
+      "book_photographer": {
+        "title": "Reservar fotógrafo",
+        "tip": "Reserva con tiempo porque los mejores fotógrafos se llenan rápido.",
+        "actionLabel": "Agregar costo"
+      },
+      "book_videographer": {
+        "title": "Reservar videógrafo",
+        "tip": "Captura el día en movimiento para revivirlo.",
+        "actionLabel": "Agregar costo"
+      },
+      "book_caterer": {
+        "title": "Reservar banquete",
+        "tip": "Prueba el menú y confirma que puedan manejar tu número de invitados.",
+        "actionLabel": "Agregar costo"
+      },
+      "start_wedding_website": {
+        "title": "Crear sitio web de boda",
+        "tip": "Crea un sitio sencillo con su historia, detalles de viaje y enlaces de regalos."
+      },
+      "research_marriage_license": {
+        "title": "Investigar requisitos de licencia de matrimonio",
+        "tip": "Revisa las reglas del registro civil ahora para que no haya sorpresas cuando toque solicitarla."
+      },
+      "book_florist": {
+        "title": "Reservar florista",
+        "tip": "Comparte fotos de inspiración y acuerden un presupuesto de flores.",
+        "actionLabel": "Agregar costo"
+      },
+      "book_dj_band": {
+        "title": "Reservar DJ o banda",
+        "tip": "Escucha muestras o asiste a una presentación antes de comprometerte.",
+        "actionLabel": "Agregar costo"
+      },
+      "send_save_the_dates": {
+        "title": "Enviar save the dates",
+        "tip": "Avisa a los invitados la fecha con tiempo para que puedan planear su viaje."
+      },
+      "buy_wedding_dress": {
+        "title": "Comprar vestido de novia",
+        "tip": "Haz el pedido con tiempo porque los vestidos a medida pueden tardar meses.",
+        "actionLabel": "Agregar costo"
+      },
+      "book_officiant": {
+        "title": "Reservar oficiante",
+        "tip": "Busca a alguien que personalice la ceremonia para ustedes.",
+        "actionLabel": "Agregar costo"
+      },
+      "choose_wedding_party": {
+        "title": "Elegir el cortejo",
+        "tip": "Pide a tus amigos y familiares más cercanos que te acompañen."
+      },
+      "book_hotel_block": {
+        "title": "Reservar bloque de habitaciones",
+        "tip": "Reserva un grupo de habitaciones para invitados de fuera.",
+        "actionLabel": "Agregar costo"
+      },
+      "plan_honeymoon": {
+        "title": "Planea la luna de miel",
+        "tip": "Decide a dónde ir y empieza a reservar vuelos y hoteles."
+      },
+      "create_gift_registry": {
+        "title": "Crear lista de regalos",
+        "tip": "Registra regalos que realmente usarás y amarás."
+      },
+      "order_wedding_rings": {
+        "title": "Encargar anillos de boda",
+        "tip": "Haz que los midan y encárgalos con bastante anticipación.",
+        "actionLabel": "Agregar costo"
+      },
+      "schedule_engagement_photos": {
+        "title": "Agendar fotos de compromiso",
+        "tip": "Úsalas para tu sitio web, invitaciones y save the dates."
+      },
+      "book_hair_makeup": {
+        "title": "Reservar peinado y maquillaje",
+        "tip": "Las pruebas te ayudan a encontrar el look perfecto para el día.",
+        "actionLabel": "Agregar costo"
+      },
+      "book_ceremony_musicians": {
+        "title": "Reservar músicos de la ceremonia",
+        "tip": "La música en vivo le da un toque especial a la ceremonia.",
+        "actionLabel": "Agregar costo"
+      },
+      "order_invitations": {
+        "title": "Encargar invitaciones de boda",
+        "tip": "Encárgalas con tiempo para tener espacio para dirigirlas y enviarlas.",
+        "actionLabel": "Agregar costo"
+      },
+      "finalize_menu": {
+        "title": "Cerrar el menú con el banquete",
+        "tip": "Confirma selecciones, restricciones de dieta y estilo de servicio."
+      },
+      "schedule_cake_tasting": {
+        "title": "Agendar prueba de pastel",
+        "tip": "Prueba algunos sabores y diseños antes de encargarlo."
+      },
+      "book_rehearsal_dinner": {
+        "title": "Reservar cena de ensayo",
+        "tip": "Reserva un lugar para la noche anterior a la boda.",
+        "actionLabel": "Agregar costo"
+      },
+      "plan_ceremony_details": {
+        "title": "Planea los detalles de la ceremonia",
+        "tip": "Decide lecturas, música y quién hará qué durante la ceremonia."
+      },
+      "order_wedding_cake": {
+        "title": "Encargar pastel de boda",
+        "tip": "Haz el pedido cuando tengas un cálculo final de invitados.",
+        "actionLabel": "Agregar costo"
+      },
+      "buy_wedding_party_gifts": {
+        "title": "Comprar regalos para el cortejo",
+        "tip": "Agradece a tus damas y caballeros con regalos especiales.",
+        "actionLabel": "Agregar costo"
+      },
+      "schedule_dress_fittings": {
+        "title": "Agendar pruebas del vestido",
+        "tip": "Reserva las pruebas para que el vestido quede perfecto para el gran día."
+      },
+      "plan_day_of_timeline": {
+        "title": "Planea el cronograma del día",
+        "tip": "Haz un esquema desde la preparación hasta el último baile."
+      },
+      "write_wedding_vows": {
+        "title": "Escribir votos de boda",
+        "tip": "Comienza temprano para pulirlos y practicarlos en voz alta."
+      },
+      "apply_marriage_license": {
+        "title": "Solicitar la licencia de matrimonio",
+        "tip": "Hazlo dentro del plazo requerido antes de la boda."
+      },
+      "mail_invitations": {
+        "title": "Enviar invitaciones de boda",
+        "tip": "Envíalas 6-8 semanas antes de la boda.",
+        "actionLabel": "Abrir lista de invitados"
+      },
+      "final_dress_fitting": {
+        "title": "Prueba final del vestido",
+        "tip": "Asegúrate de que el vestido esté perfecto y listo para recoger."
+      },
+      "confirm_final_headcount": {
+        "title": "Confirmar el número final de invitados",
+        "tip": "Dale a tu banquete y al lugar el número exacto de invitados.",
+        "actionLabel": "Abrir lista de invitados"
+      },
+      "create_seating_chart": {
+        "title": "Crear plano de mesas",
+        "tip": "Organiza a los invitados en mesas para fomentar una buena conversación.",
+        "actionLabel": "Abrir plano de mesas"
+      },
+      "pay_final_vendor_balances": {
+        "title": "Pagar saldos finales a proveedores",
+        "tip": "Liquida todos los pagos pendientes antes del día de la boda.",
+        "actionLabel": "Ver pagos"
+      },
+      "pack_emergency_kit": {
+        "title": "Empacar kit de emergencia para la boda",
+        "tip": "Incluye imperdibles, pañuelos, mentas y un kit de costura."
+      },
+      "pick_up_dress": {
+        "title": "Recoger vestido de novia",
+        "tip": "Llévalo a casa y guárdalo en un lugar seguro y limpio."
+      },
+      "set_up_everly_guest_camera": {
+        "title": "Configura la cámara de invitados de Everly",
+        "tip": "Los invitados escanean un QR y cada foto llega a un álbum.",
+        "actionLabel": "Crear evento de cámara"
+      },
+      "relax_and_get_excited": {
+        "title": "Relájate y emociónate",
+        "tip": "Ya hiciste el trabajo; ahora disfruta los últimos días de estar comprometido."
+      },
+      "final_vendor_confirmations": {
+        "title": "Confirmaciones finales con proveedores",
+        "tip": "Llama o escribe a cada proveedor para confirmar horarios de llegada y detalles finales."
+      },
+      "write_toasts_schedule": {
+        "title": "Define el orden de los brindis",
+        "tip": "Decide quién habla y cuándo para que la recepción fluya bien."
+      },
+      "break_in_shoes": {
+        "title": "Ablanda tus zapatos de boda",
+        "tip": "Úsalos en casa unas horas para evitar ampollas el gran día."
+      },
+      "share_guest_camera_qr": {
+        "title": "Comparte el QR de la cámara de invitados",
+        "tip": "Incluye el QR en carteles, programas o una nota de bienvenida para que los invitados sepan dónde compartir.",
+        "actionLabel": "Abre tu evento de cámara"
+      },
+      "deliver_seating_to_venue": {
+        "title": "Entrega el plano de mesas al lugar",
+        "tip": "Envía el plano final y la asignación de mesas antes de que el lugar los imprima.",
+        "actionLabel": "Exportar el plano de mesas"
+      },
+      "pack_for_honeymoon": {
+        "title": "Empaca para la luna de miel",
+        "tip": "Empaca pasaportes, cargadores y ropa para irte sin estrés."
+      },
+      "prepare_vendor_tips": {
+        "title": "Prepara propinas para proveedores",
+        "tip": "Organiza efectivo o sobres de agradecimiento para cada proveedor que quieras gratificar."
+      },
+      "get_manicure": {
+        "title": "Hazte la manicura",
+        "tip": "Reserva una manicura relajante uno o dos días antes de la boda."
+      },
+      "eat_breakfast": {
+        "title": "Desayuna",
+        "tip": "Comienza el día con un desayuno tranquilo y completo para tener energía."
+      },
+      "hand_off_rings": {
+        "title": "Entrega los anillos",
+        "tip": "Dale los anillos temprano al padrino o a otra persona de confianza."
+      },
+      "remind_guests_camera": {
+        "title": "Recuerda a los invitados lo de la cámara",
+        "tip": "Agrega una nota de bienvenida o pide a tu maestro de ceremonias que mencione la cámara de invitados."
+      },
+      "download_guest_photos": {
+        "title": "Descarga las fotos de los invitados",
+        "tip": "Guarda todas las fotos de tu cámara de invitados antes de que expire el enlace del evento.",
+        "actionLabel": "Ver tus fotos"
+      },
+      "send_thank_you_notes": {
+        "title": "Envía notas de agradecimiento",
+        "tip": "Las notas escritas a mano se sienten personales, aunque sean cortas."
+      },
+      "review_vendors": {
+        "title": "Califica a los proveedores",
+        "tip": "Deja reseñas honestas para ayudar a futuras parejas y agradecer a tus proveedores."
+      },
+      "update_name_documents": {
+        "title": "Actualiza documentos de nombre",
+        "tip": "Empieza por tu cédula o seguridad social si vas a cambiar tu nombre."
+      },
+      "preserve_dress_bouquet": {
+        "title": "Conserva el vestido o el ramo",
+        "tip": "Reserva servicios de preservación rápido mientras el ramo aún esté fresco."
+      },
+      "reveal_film_with_guests": {
+        "title": "Comparte el video con los invitados",
+        "tip": "Comparte un video resumen o invita a los invitados a ver la galería."
+      },
+      "share_guest_photos_album": {
+        "title": "Comparte el álbum de fotos de invitados",
+        "tip": "Envía el álbum de fotos a todos los que aportaron una foto."
+      }
+    },
+    "bookedOptions": {
+      "venue": {
+        "label": "Lugar"
+      },
+      "photographer": {
+        "label": "Fotógrafo"
+      },
+      "caterer": {
+        "label": "Banquete"
+      },
+      "dress": {
+        "label": "Vestido / vestuario"
+      },
+      "dj_band": {
+        "label": "DJ / banda"
+      },
+      "florist": {
+        "label": "Florista"
+      },
+      "officiant": {
+        "label": "Oficiante"
+      },
+      "rings": {
+        "label": "Anillos"
+      }
+    },
+    "months": {
+      "jan": "Ene",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Abr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Ago",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dic"
+    },
+    "deadline": {
+      "after": "Después de {{month}} {{day}}",
+      "byMonthYear": "Antes de {{month}} de {{year}}",
+      "on": "El {{month}} {{day}}",
+      "byMonthDay": "Antes del {{month}} {{day}}"
+    }
+  },
+  "vibe": {
+    "colors": {
+      "blush": "Rubor",
+      "sage": "Salvia",
+      "dustyBlue": "Azul empolvado",
+      "terracotta": "Terracota",
+      "lavender": "Lavanda",
+      "burgundy": "Burdeos",
+      "emerald": "Esmeralda",
+      "gold": "Dorado",
+      "ivory": "Marfil",
+      "blackWhite": "Blanco y negro"
+    },
+    "seasons": {
+      "spring": "Primavera",
+      "summer": "Verano",
+      "fall": "Otoño",
+      "winter": "Invierno"
+    },
+    "styles": {
+      "classic": "Clásico",
+      "rustic": "Rústico",
+      "boho": "Boho",
+      "modern": "Moderno",
+      "garden": "Jardín / al aire libre",
+      "beach": "Playa",
+      "glam": "Glam",
+      "minimal": "Minimalista"
+    },
+    "honeymoons": {
+      "beach": "Playa e islas",
+      "europe": "Europa",
+      "adventure": "Aventura",
+      "city": "Ciudad",
+      "roadTrip": "Viaje por carretera",
+      "staycation": "Quedarse cerca",
+      "undecided": "Aún no lo sé"
+    },
+    "fields": {
+      "color": "Color",
+      "season": "Temporada",
+      "style": "Estilo",
+      "honeymoon": "Luna de miel"
+    }
+  },
+  "budgetData": {
+    "categories": {
+      "venue": "Lugar",
+      "catering": "Comida y bebidas",
+      "photo": "Foto y video",
+      "attire": "Vestuario y belleza",
+      "flowers": "Flores y decoración",
+      "music": "Música",
+      "rings": "Anillos",
+      "paper": "Invitaciones",
+      "other": "Otro"
+    },
+    "suggestions": {
+      "venue": {
+        "rental": "Alquiler del lugar",
+        "ceremonyFee": "Tarifa del lugar de la ceremonia",
+        "chairsTables": "Sillas y mesas",
+        "deposit": "Depósito del lugar"
+      },
+      "catering": {
+        "perGuest": "Banquete por invitado",
+        "barDrinks": "Bar y bebidas",
+        "weddingCake": "Pastel de boda",
+        "serviceStaff": "Personal de servicio"
+      },
+      "photo": {
+        "photographer": "Fotógrafo",
+        "videographer": "Videógrafo",
+        "engagementShoot": "Sesión de compromiso",
+        "album": "Álbum"
+      },
+      "attire": {
+        "dress": "Vestido de novia",
+        "suitOrTux": "Traje o esmoquin",
+        "alterations": "Arreglos",
+        "hairMakeup": "Peinado y maquillaje",
+        "shoesAccessories": "Zapatos y accesorios"
+      },
+      "flowers": {
+        "bouquets": "Ramos",
+        "centerpieces": "Centros de mesa",
+        "ceremonyArch": "Arco de ceremonia",
+        "boutonnieres": "Boutonnières"
+      },
+      "music": {
+        "dj": "DJ",
+        "band": "Banda",
+        "ceremonyMusicians": "Músicos de la ceremonia",
+        "soundLighting": "Sonido e iluminación"
+      },
+      "rings": {
+        "engagementRing": "Anillo de compromiso",
+        "weddingBands": "Anillos de boda",
+        "engraving": "Grabado"
+      },
+      "paper": {
+        "saveTheDates": "Save the dates",
+        "invitations": "Invitaciones",
+        "postage": "Envío",
+        "signage": "Cartelería"
+      },
+      "other": {
+        "officiant": "Oficiante",
+        "marriageLicense": "Licencia de matrimonio",
+        "favors": "Recuerdos",
+        "transportation": "Transporte",
+        "honeymoon": "Luna de miel"
+      }
+    }
+  },
+  "guestsData": {
+    "groups": {
+      "family": "Familia",
+      "friends": "Amigos",
+      "work": "Trabajo"
+    },
+    "partnerFamily": "Familia de {{name}}",
+    "partnerFriends": "Amigos de {{name}}",
+    "partnerWork": "Trabajo de {{name}}",
+    "mutualFriends": "Amigos en común",
+    "couple": "Pareja",
+    "menu": {
+      "adult": "Menú adulto",
+      "kids": "Menú infantil",
+      "vegetarian": "Vegetariano",
+      "vegan": "Vegano",
+      "glutenFree": "Sin gluten",
+      "notChosen": "No elegido"
+    },
+    "status": {
+      "waiting": "Pendiente",
+      "attending": "Asistirá",
+      "declined": "Rechazado"
+    },
+    "guestListTitle": "Lista de invitados de {{coupleTitle}}",
+    "totals": "Totales: {{invited}} invitados, {{attending}} asistirán, {{waiting}} pendientes",
+    "rsvpDateFallback": "nuestro día de boda",
+    "rsvpMessage": "¡Hola {{guestName}}! Estás invitado a celebrar con {{coupleTitle}} el {{dateText}}. ¡Avísanos si puedes asistir!",
+    "rsvpMessageWithLink": "¡Hola {{guestName}}! Estás invitado a celebrar con {{coupleTitle}} el {{dateText}}. Abre tu invitación: {{link}}\n\n¡Avísanos si puedes asistir!"
+  },
+  "guestExport": {
+    "guestListTitle": "Lista de invitados: {{coupleTitle}}",
+    "summary": "{{invited}} invitados · {{attending}} asistirán · {{waiting}} pendientes · {{adults}} adultos, {{kids}} niños, {{babies}} bebés",
+    "noGuests": "Aún no hay invitados.",
+    "otherGroup": "Otro",
+    "status": {
+      "waiting": "Pendiente",
+      "attending": "Asistirá",
+      "declined": "Rechazado"
+    },
+    "age": {
+      "adult": "Adulto",
+      "child": "Niño",
+      "baby": "Bebé"
+    },
+    "col": {
+      "name": "Nombre",
+      "group": "Grupo",
+      "rsvp": "RSVP",
+      "plusOne": "Acompañante",
+      "age": "Edad",
+      "menu": "Menú",
+      "phone": "Teléfono",
+      "email": "Correo electrónico",
+      "address": "Dirección",
+      "note": "Nota"
+    },
+    "yes": "Sí",
+    "no": "No",
+    "guestList": "Lista de invitados"
+  },
+  "trialReminder": {
+    "title": "Tu prueba termina mañana",
+    "body": "Mañana se te cobrará {{price}}. Cancela en Ajustes si no quieres continuar."
+  },
+  "updates": {
+    "devTitle": "Actualizaciones",
+    "devMessage": "Las actualizaciones no están disponibles en modo desarrollo.",
+    "updateAvailableTitle": "Actualización disponible",
+    "updateAvailableMessage": "Hay una nueva versión de la app disponible. ¿Quieres actualizar ahora?",
+    "later": "Más tarde",
+    "update": "Actualizar",
+    "downloadedTitle": "Actualización descargada",
+    "downloadedMessage": "La actualización se descargó. La app se reiniciará para aplicarla.",
+    "restartNow": "Reiniciar ahora",
+    "downloadErrorTitle": "Error de actualización",
+    "downloadErrorMessage": "No se pudo descargar la actualización. Inténtalo de nuevo más tarde.",
+    "noUpdatesTitle": "No hay actualizaciones",
+    "noUpdatesMessage": "Ya estás usando la última versión de la app.",
+    "checkErrorTitle": "Error de actualización",
+    "checkErrorMessage": "No se pudo buscar actualizaciones. Inténtalo de nuevo más tarde."
+  },
+  "revenueCat": {
+    "unknownError": "Error desconocido"
+  },
+  "filters": {
+    "natural": "Natural",
+    "warm": "Cálido",
+    "film": "Película",
+    "bw": "B&N"
+  },
+  "premium": {
+    "features": {
+      "guestList": "Lista de invitados con RSVP, menús y grupos",
+      "importExport": "Importa invitados desde una lista pegada y exporta a PDF",
+      "budgetTracker": "Control de presupuesto para cada proveedor y pago",
+      "timeline": "Cronograma de cada tarea por fecha",
+      "seating": "Plano de mesas: dibuja el salón y sienta a cada invitado"
+    }
+  },
+  "auth": {
+    "appleTokenMissing": "Apple no devolvió un token de identidad",
+    "invalidServerResponse": "Respuesta inválida del servidor",
+    "networkError": "No se pudo conectar con Everly. Revisa tu conexión e inténtalo de nuevo.",
+    "appleSignInFailed": "Falló el inicio de sesión con Apple",
+    "appleSignInFailedTitle": "Falló el inicio de sesión con Apple"
+  },
+  "uploader": {
+    "uploadFailed": "Error al subir"
+  },
+  "create": {
+    "steps": {
+      "reveal": {
+        "title": "Elige el\nmomento de revelar.",
+        "subtitle": "Decide cuándo los invitados verán la galería."
+      },
+      "shots": {
+        "title": "¿Cuántas\nfotos?",
+        "subtitle": "Limita las fotos por invitado o déjalo en blanco para ilimitadas."
+      },
+      "mood": {
+        "title": "Define\nel mood.",
+        "subtitle": "Todos los invitados tomarán fotos con este filtro para un álbum coherente."
+      },
+      "invited": {
+        "title": "¿Quiénes\nestán invitados?",
+        "subtitle": "Elige cuántos invitados pueden unirse a tu evento."
+      }
+    },
+    "revealOptions": {
+      "instant": {
+        "line1": "Durante",
+        "line2": "el evento"
+      },
+      "end": {
+        "line1": "Después",
+        "line2": "del evento"
+      },
+      "scheduled": {
+        "line1": "A una hora",
+        "line2": "determinada"
+      }
+    },
+    "revealCopy": {
+      "empty": "Elige cuándo se vuelven visibles las fotos. Hasta entonces, nadie ve nada.",
+      "instant": "Cada foto aparece en el momento en que se toma: los invitados ven el álbum llenarse en vivo.",
+      "end": "Las fotos permanecen ocultas hasta que el evento termine. Luego toda la galería se abre de una vez.",
+      "scheduled": "Las fotos permanecen ocultas hasta la hora que definas. Luego toda la galería se abre de una vez."
+    },
+    "sectionLabels": {
+      "revealDateTime": "Fecha y hora de revelación",
+      "eventEnds": "Fin del evento",
+      "whoCanSee": "Quién puede ver las fotos",
+      "shotsPerPerson": "Fotos por persona"
+    },
+    "datePicker": {
+      "placeholders": {
+        "reveal": "Selecciona fecha y hora de revelación",
+        "expires": "Selecciona fecha y hora de fin"
+      }
+    },
+    "toggle": {
+      "everyoneSees": "Todos pueden ver todas las fotos.",
+      "guestsOnly": "Los invitados solo ven las fotos que tomaron."
+    },
+    "hints": {
+      "shotLimit": {
+        "withLimit": "Cada invitado recibe {{count}} fotos. La escasez es el punto: harán que cada una cuente.",
+        "unlimited": "Los invitados pueden tomar todas las que quieran. Elige un límite si prefieres que cada foto cuente."
+      }
+    },
+    "guestStepper": {
+      "unlimitedGuests": "invitados ilimitados",
+      "guests": "invitados",
+      "free": "Gratis",
+      "oneTime": "{{price}} pago único"
+    },
+    "uploadAlert": {
+      "allTitle": "Tus fotos no se subieron",
+      "someTitle": "Algunas fotos no se subieron",
+      "message": "{{failed}} de {{total}} fallaron",
+      "errorSuffix": " - {{error}}",
+      "buttons": {
+        "notNow": "Ahora no",
+        "tryAgain": "Intentar de nuevo"
+      }
+    },
+    "purchaseFallback": {
+      "cancelled": {
+        "title": "Compra cancelada",
+        "message": "No se te cobró. Tu evento se guardó con el límite gratuito de 5 invitados: inténtalo de nuevo, elige otro paquete o continúa y mejora después."
+      },
+      "unavailable": {
+        "title": "Paquete de invitados no disponible",
+        "message": "No pudimos cargar este paquete desde la tienda. Tu evento se guardó con el límite gratuito de 5 invitados: inténtalo de nuevo, elige otro paquete o continúa y mejora después."
+      },
+      "failed": {
+        "title": "La compra no se completó",
+        "message": "La tienda no pudo completar la compra. Tu evento se guardó con el límite gratuito de 5 invitados: inténtalo de nuevo, elige otro paquete o continúa y mejora después."
+      },
+      "buttons": {
+        "tryAgain": "Intentar de nuevo",
+        "continueWith5": "Continuar con 5 invitados",
+        "chooseAnother": "Elegir otro paquete"
+      }
+    },
+    "createAlert": {
+      "title": "No se pudo crear el evento",
+      "fallbackMessage": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "success": {
+      "title": "Felicitaciones",
+      "subtitle": "Tu evento se creó. Envía el siguiente enlace a tus invitados.",
+      "actionLabel": "Continuar"
+    },
+    "tierHint": {
+      "free": "Starter es gratis, mejora cuando quieras después de crear tu evento.",
+      "paid": "Pago único. No se requiere suscripción."
+    },
+    "defaultAlbumName": "Nuestra boda"
+  },
+  "eventSettings": {
+    "revealOptions": {
+      "instant": {
+        "label": "Durante el evento",
+        "hint": "Cada foto aparece en el momento en que se toma."
+      },
+      "end": {
+        "label": "Después del evento",
+        "hint": "Toda la galería se abre de una vez cuando el evento termina."
+      },
+      "scheduled": {
+        "label": "A una hora determinada",
+        "hint": "La galería se abre a la hora que elijas."
+      }
+    },
+    "formatDate": {
+      "notSet": "No establecido"
+    },
+    "guestLabel": {
+      "unlimited": "Ilimitado",
+      "upTo": "Hasta {{limit}} invitados"
+    },
+    "shotLabel": {
+      "unlimited": "Ilimitado",
+      "photo_one": "{{count}} foto",
+      "photo_other": "{{count}} fotos"
+    },
+    "root": {
+      "title": "Configuración del evento"
+    },
+    "rows": {
+      "nameAndCover": "Nombre y portada",
+      "endDate": "Fecha de fin",
+      "revealTime": "Momento de revelación",
+      "cameraStyle": "Estilo de cámara",
+      "participants": "Participantes",
+      "shotsPerPerson": "Fotos por persona",
+      "deleteEvent": "Eliminar evento"
+    },
+    "toggle": {
+      "everyoneSees": "Todos ven todas las fotos",
+      "hint": {
+        "all": "Los invitados navegan por toda la galería.",
+        "private": "Los invitados solo ven las fotos que tomaron."
+      }
+    },
+    "name": {
+      "title": "Nombre y portada",
+      "fieldLabel": "Nombre del evento",
+      "placeholder": "Sarah y James",
+      "save": "Guardar",
+      "requiredAlert": {
+        "title": "Nombre obligatorio",
+        "message": "Un evento necesita un nombre."
+      }
+    },
+    "expires": {
+      "title": "Fecha de fin",
+      "hint": "Cuándo cierra el evento. Los invitados no pueden subir fotos después, y una revelación \"después del evento\" abre la galería en ese momento."
+    },
+    "reveal": {
+      "title": "Momento de revelación"
+    },
+    "filter": {
+      "title": "Estilo de cámara",
+      "hint": "Cada invitado toma fotos con este look, así el álbum mantiene coherencia."
+    },
+    "guests": {
+      "title": "Participantes",
+      "hint": "Un paquete de invitados aumenta el límite de invitados de este evento a ese número. Es una compra única, no una suscripción, y el límite solo sube.",
+      "unlimitedGuests": "Invitados ilimitados",
+      "guests": "{{count}} invitados",
+      "currentAllowance": "Límite actual"
+    },
+    "shots": {
+      "title": "Fotos por persona",
+      "hint": "Cuántas fotos puede tomar cada invitado. Límites más bajos hacen que la gente elija su momento.",
+      "unlimited": "Ilimitado",
+      "photos": "{{count}} fotos"
+    },
+    "backToSettings": "Volver a configuración",
+    "save": {
+      "alert": {
+        "title": "Cambio no guardado",
+        "fallback": "No se pudo guardar ese cambio."
+      }
+    },
+    "pickOwnCover": {
+      "permission": {
+        "title": "Se necesita acceso a fotos",
+        "message": "Permite el acceso a fotos para usar una de tus propias imágenes como portada."
+      }
+    },
+    "buyTier": {
+      "unavailable": {
+        "title": "Paquete de invitados no disponible",
+        "message": "No pudimos cargar este paquete desde la tienda. Inténtalo de nuevo en un momento."
+      },
+      "failed": {
+        "title": "La compra no se completó",
+        "message": "La tienda no pudo completar la compra. No se te cobró."
+      },
+      "success": {
+        "title": "Invitados agregados",
+        "message": "El nuevo límite aparece tan pronto como la tienda confirme la compra."
+      }
+    },
+    "delete": {
+      "title": "¿Eliminar evento?",
+      "message": "El evento y todas sus fotos se eliminan para siempre. Esto no se puede deshacer.",
+      "cancel": "Cancelar",
+      "confirm": "Eliminar",
+      "errorTitle": "No se pudo eliminar",
+      "errorFallback": "Inténtalo de nuevo."
+    }
+  },
+  "coverPicker": {
+    "label": "Trae la tuya o elige una portada"
+  },
+  "shots": {},
+  "success": {
+    "copyInviteAccessibility": "Copiar enlace de invitación",
+    "linkCopied": "Enlace copiado",
+    "sendToGuests": "Enviar a invitados"
+  },
+  "budget": {
+    "overBudget": "{{amount}} sobre el presupuesto",
+    "leftToPlan": "{{amount}} por planear",
+    "noDueDate": "Sin fecha límite",
+    "overdueDate": "Vencido · {{date}}",
+    "dueDate": "Vence {{date}}",
+    "unknownCategory": "Desconocida",
+    "categoryDueText": "{{category}} · {{dueText}}",
+    "markPaid": "Marcar como pagado",
+    "setupTitle": "¿Cuál es tu presupuesto total?",
+    "setupSubtitle": "Puedes ajustarlo después a medida que avanza la planificación.",
+    "setBudget": "Establecer presupuesto",
+    "spent": "GASTADO",
+    "edit": "Editar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "ofTotalBudget": "de {{amount}} del presupuesto total",
+    "paid": "Pagado",
+    "stillToPayAmount": "Aún por pagar {{amount}}",
+    "stillToPay": "Aún por pagar",
+    "whereItGoes": "A dónde va",
+    "planned": "planeado",
+    "addExpensesToSeeBreakdown": "Agrega gastos para ver el desglose de tu presupuesto.",
+    "categories": "Categorías",
+    "categoryMeta": "{{planned}} planeado de {{allocated}} · {{paid}} pagado",
+    "overShare": "{{amount}} sobre su parte",
+    "noExpensesInCategory": "No hay gastos en esta categoría.",
+    "suggestions": "Sugerencias",
+    "addExpense": "+ Agregar gasto",
+    "noPayments": "Aún no hay pagos. Agrega costos con fecha límite para rastrearlos aquí.",
+    "overdue": "Vencidos",
+    "upcoming": "Próximos",
+    "paidInFullCount_one": "Pagado en su totalidad ({{count}})",
+    "paidInFullCount_other": "Pagados en su totalidad ({{count}})",
+    "categoryPaidInFull": "{{category}} · Pagado en su totalidad",
+    "title": "Presupuesto",
+    "tabBudget": "Presupuesto",
+    "tabPayments": "Pagos",
+    "expenseAmounts": "{{estimated}} · {{paid}} pagado",
+    "installmentsPaid": "{{paid}}/{{count}} cuotas",
+    "installmentDueText": "Cuota {{index}}/{{count}} · {{dueText}}",
+    "installmentRemaining": "{{amount}} restantes en total",
+    "payInstallment": "Pagar cuota",
+    "thisMonthLabel": "Vence en {{month}}",
+    "thisMonthCount_one": "{{count}} pago",
+    "thisMonthCount_other": "{{count}} pagos",
+    "thisMonthNone": "Nada vence este mes"
+  },
+  "expenseEdit": {
+    "title": "Presupuesto",
+    "editExpense": "Editar gasto",
+    "addExpense": "Agregar gasto",
+    "removeAlertTitle": "¿Quitar gasto?",
+    "removeAlertBody": "Esto no se puede deshacer.",
+    "cancel": "Cancelar",
+    "remove": "Quitar",
+    "label": "Etiqueta",
+    "labelPlaceholder": "Degustación de pastel, depósito del lugar, etc.",
+    "linkedToPlanTask": "Vinculado a una tarea del plan",
+    "category": "Categoría",
+    "estimatedCost": "Costo estimado",
+    "amountPaid": "Monto pagado",
+    "markAsPaidInFull": "Marcar como pagado en su totalidad",
+    "dueDate": "Fecha límite",
+    "setDueDate": "Establecer fecha límite",
+    "save": "Guardar",
+    "removeExpense": "Quitar gasto",
+    "splitTitle": "Pagar en cuotas",
+    "splitSubtitle": "Divídelo en pagos mensuales y marca cada uno cuando pagues.",
+    "installmentCount": "Cuotas",
+    "firstInstallment": "Primer pago",
+    "pickDate": "Elige una fecha",
+    "installmentSummary": "{{count}} × {{amount}} · {{paid}} pagado",
+    "installmentRow": "{{index}}/{{count}} · {{date}}",
+    "installmentHint": "Toca una cuota para marcarla como pagada, o el clip para adjuntar su recibo. Te recordaremos un día antes de cada vencimiento.",
+    "splitMissing": "Completa el costo, el número de cuotas (2 o más) y la fecha del primer pago."
+  },
+  "home": {
+    "footer": "Brindo por un día hermoso."
+  },
+  "homeHeader": {
+    "yourWedding": "Tu boda",
+    "noDateSet": "Sin fecha establecida",
+    "yourInitial": "T"
+  },
+  "homeHero": {
+    "planYourWedding": "Planea tu boda",
+    "setDateStartChecklist": "Establece tu fecha y comienza tu checklist",
+    "startNow": "Empezar ahora →",
+    "justGettingStarted": "Apenas comenzando",
+    "makingGoodProgress": "Buen progreso",
+    "almostThere": "Casi listo",
+    "allSet": "¡Todo listo!",
+    "justMarried": "Recién casados",
+    "today": "Hoy",
+    "dayToGo_one": "día restante",
+    "dayToGo_other": "días restantes",
+    "percentDone": "{{percent}}% completado",
+    "eyebrow": "Tu boda",
+    "daysToGoLabel_one": "día para la boda",
+    "daysToGoLabel_other": "días para la boda",
+    "completeLabel": "completado",
+    "tasksDone": "Tareas listas",
+    "guestsConfirmed": "Confirmados",
+    "addGuestsLabel": "Agregar invitados",
+    "percentPlanned": "{{percent}}% planeado",
+    "seeAlbum": "Ver tu álbum →",
+    "daysUnit_one": "día",
+    "daysUnit_other": "días",
+    "hoursUnit_one": "hora",
+    "hoursUnit_other": "horas"
+  },
+  "nextStep": {
+    "upNext": "A CONTINUACIÓN",
+    "markDone": "Marcar como hecho"
+  },
+  "quickActions": {
+    "guests": "Invitados",
+    "budget": "Presupuesto",
+    "timeline": "Cronograma",
+    "newAlbum": "Nuevo álbum"
+  },
+  "smartTip": {
+    "eyebrow": "CONSEJO INTELIGENTE",
+    "tipVenue": "Reserva tu lugar y fotógrafo con tiempo, se ocupan rápido.",
+    "tipVendors": "Asegura a tus proveedores clave ahora para tener prioridad.",
+    "tipInvitations": "Encarga invitaciones y comienza las pruebas de vestuario este mes.",
+    "tipLicense": "Solicita tu licencia de matrimonio dentro del plazo requerido.",
+    "tipHeadcount": "Confirma el número final de invitados con tu banquete y el lugar.",
+    "tipTimeline": "Finaliza tu cronograma del día y compártelo con tus proveedores.",
+    "tipEmergencyKit": "Empaca un kit de emergencia y confirma los horarios de llegada de los proveedores.",
+    "tipEnjoy": "Disfruta cada momento, los detalles están resueltos."
+  },
+  "whatsLeft": {
+    "title": "Qué falta",
+    "itemsLeft_one": "{{count}} pendiente",
+    "itemsLeft_other": "{{count}} pendientes",
+    "seeFullPlan": "Ver plan completo"
+  },
+  "budgetCard": {
+    "title": "Presupuesto",
+    "premiumTeaser": "Rastrea cada depósito y pago",
+    "premium": "Premium",
+    "setTotalBudget": "Establece tu presupuesto total",
+    "planSpending": "Planea tus gastos por categoría",
+    "setBudget": "Establecer presupuesto",
+    "edit": "Editar",
+    "set": "Establecer",
+    "planned": "PLANEADO",
+    "of": "DE",
+    "left": "{{amount}} restantes",
+    "over": "{{amount}} sobre",
+    "leftStillToPay": "{{amount}} restantes · {{pending}} aún por pagar",
+    "overStillToPay": "{{amount}} sobre · {{pending}} aún por pagar",
+    "label": "LÍMITE DE PRESUPUESTO",
+    "allocatedPill": "{{percent}}% asignado",
+    "overPill": "Excedido por {{amount}}",
+    "legendPaid": "{{percent}}% pagado",
+    "legendPending": "{{percent}}% por pagar",
+    "legendFree": "{{percent}}% libre",
+    "overLegend": "Excedido por {{amount}}",
+    "unlockLegend": "Desbloquea para ver el desglose de tu presupuesto",
+    "thisMonth": "Este mes",
+    "thisMonthValue_one": "{{amount}} en {{count}} pago",
+    "thisMonthValue_other": "{{amount}} en {{count}} pagos"
+  },
+  "albums": {
+    "wedding": {
+      "title": "Fotos de boda",
+      "daysToGo_one": "Falta {{count}} día",
+      "daysToGo_other": "Faltan {{count}} días",
+      "opens": "Abre el {{date}}",
+      "live": "En vivo",
+      "revealed": "Revelado",
+      "revealEnd": "se revela cuando termine la fiesta",
+      "revealInstant": "las fotos aparecen al instante",
+      "revealScheduled": "se revela el {{date}}",
+      "guestsOf": "{{limit}} de ~{{planned}}",
+      "unlimited": "Ilimitado",
+      "statGuests": "invitados con acceso",
+      "statShots": "fotos cada uno",
+      "statPhotos": "fotos hasta ahora",
+      "shareQr": "Compartir QR",
+      "open": "Abrir álbum",
+      "otherAlbums": "Otros álbumes",
+      "prepTitle": "Prepara la cámara",
+      "prepDate": "Álbum configurado para la fecha de la boda",
+      "prepDateSub": "Está configurado para {{album}}, la boda es {{wedding}}. Toca para corregir.",
+      "prepFilter": "Elige el estilo de cámara",
+      "prepReveal": "Elige cuándo aparecen las fotos",
+      "prepGuests": "Ábrelo a todos los invitados",
+      "prepGuestsSub": "{{limit}} de ~{{planned}} pueden agregar fotos",
+      "prepGuestsSubNoPlan": "{{limit}} invitados pueden agregar fotos",
+      "prepLink": "Envía el enlace con la invitación",
+      "prepLinkSub": "Por WhatsApp o con la invitación digital",
+      "prepQr": "Imprime el QR para las mesas",
+      "prepQrSub_one": "{{count}} mesa en tu plano de mesas",
+      "prepQrSub_other": "{{count}} mesas en tu plano de mesas",
+      "shareMessage": "Nuestra cámara de boda: tomen fotos durante la fiesta y aparecerán en nuestro álbum. {{link}}",
+      "fixFailed": "No se pudo actualizar la fecha. Inténtalo de nuevo."
+    },
+    "noDate": "-",
+    "greeting": {
+      "morning": "mañana,",
+      "afternoon": "tarde,",
+      "evening": "noche,"
+    },
+    "noPhotos": "No hay fotos en esta galería",
+    "startFirstGallery": "Tu álbum de boda viene listo.",
+    "youHaveEvents_one": "Tienes {{count}} evento.",
+    "youHaveEvents_other": "Tienes {{count}} eventos.",
+    "weddingAlbum": {
+      "preparing": "Preparando tu álbum de boda...",
+      "failedTitle": "No se pudo preparar el álbum",
+      "failedSubtitle": "Revisa tu conexión e inténtalo de nuevo. El álbum viene con sus nombres y la fecha de la boda.",
+      "failedAction": "Intentar de nuevo",
+      "deletedTitle": "Tu álbum de boda fue eliminado",
+      "deletedSubtitle": "Vuelve con sus nombres y la fecha de la boda, vacío y listo para los invitados.",
+      "deletedAction": "Recuperarlo"
+    },
+    "active": "Activos",
+    "memories": "Recuerdos",
+    "greetingFirst": {
+      "morning": "Buenos",
+      "afternoon": "Buenas",
+      "evening": "Buenas"
+    }
+  },
+  "settings": {
+    "title": "Ajustes",
+    "yourAccount": "Tu cuenta",
+    "noEmail": "-",
+    "purchases": "Compras",
+    "notifications": "Notificaciones",
+    "help": "Ayuda",
+    "privacyPolicy": "Política de privacidad",
+    "loadDemoWedding": "Cargar boda de demostración (dev)",
+    "signOutTitle": "Cerrar sesión",
+    "signOutMessage": "¿Seguro que quieres cerrar sesión?",
+    "cancel": "Cancelar",
+    "deleteAccountTitle": "Eliminar cuenta",
+    "deleteAccountMessage": "Esto elimina permanentemente tu cuenta y todos tus datos: eventos, fotos que subieron tus invitados, tu plan de boda, tareas, presupuesto y lista de invitados. Esto no se puede deshacer.",
+    "delete": "Eliminar",
+    "deleteAccountErrorTitle": "No se pudo eliminar la cuenta",
+    "deleteAccountErrorFallback": "Inténtalo de nuevo o contacta a soporte.",
+    "helpSubject": "Everly - Ayuda",
+    "noMailApp": "Sin app de correo",
+    "reachUs": "Contáctanos en {{email}}.",
+    "appVersion": "Everly v{{version}}",
+    "language": "Idioma",
+    "languageTitle": "Idioma",
+    "languageMessage": "Everly se reinicia en el idioma que elijas.",
+    "languageDevice": "Idioma del dispositivo ({{language}})"
+  },
+  "intro": {
+    "ready": "¿Listos?",
+    "tapToBegin": "toca para comenzar",
+    "skip": "omitir",
+    "l1": "Esperaste toda tu vida",
+    "l2": "por un día.",
+    "s1": "Hojas de cálculo.",
+    "s2": "Chats grupales.",
+    "s3": "Fechas límite.",
+    "s4": "Depósitos.",
+    "l3": "No dejes que el caos",
+    "big": "robe",
+    "l4": "tu sí.",
+    "tagline": "toda tu boda, en un solo lugar."
+  },
+  "welcome": {
+    "title": "Tu boda completa, planeada.",
+    "subtitle": "Cada tarea, invitado y pago en un solo plan, más una cámara desechable para el gran día.",
+    "continueWithApple": "Continuar con Apple",
+    "scanQrToJoin": "Escanea un QR para unirte"
+  },
+  "camera": {
+    "flash": {
+      "off": "Apagado",
+      "on": "Encendido",
+      "auto": "Automático"
+    },
+    "flashLabel": "Flash",
+    "timer": "Temporizador",
+    "timerSeconds": "{{seconds}}s",
+    "flip": "Voltear",
+    "grid": "Cuadrícula",
+    "permissionTitle": "Acceso a la cámara",
+    "permissionText": "Everly necesita tu cámara para capturar fotos de este evento.",
+    "allowCamera": "Permitir cámara",
+    "notNow": "Ahora no",
+    "uploading": "Subiendo {{count}}",
+    "allShotsUsed_one": "Usaste todas las {{count}} foto",
+    "allShotsUsed_other": "Usaste todas las {{count}} fotos",
+    "done": "Listo",
+    "doneWithCount": "Listo · {{count}}"
+  },
+  "event": {
+    "noDate": "-",
+    "revealInstant": "SE REVELA AL TOMAR FOTOS",
+    "revealEndOfEvent": "SE REVELA AL TERMINAR",
+    "revealScheduled": "SE REVELA A UNA HORA DEFINIDA",
+    "guest": "Invitado",
+    "notFound": "Evento no encontrado.",
+    "unlimitedGuests": "∞ invitados",
+    "guestCount_one": "{{count}} invitado",
+    "guestCount_other": "{{count}} invitados",
+    "eventSettings": "Configuración del evento",
+    "shareQrCode": "Compartir código QR",
+    "photoWord_one": "foto",
+    "photoWord_other": "fotos",
+    "sofar": "hasta ahora",
+    "viewGallery": "Ver galería",
+    "gallery": "Galería",
+    "loading": "Cargando…",
+    "noPhotosTitle": "Aún no hay fotos",
+    "noPhotosSubtitle": "Comparte el código QR para que los invitados empiecen a agregar sus fotos.",
+    "notRevealedTitle": "Aún no se revela",
+    "notRevealedSubtitle": "Las fotos aparecerán aquí cuando se revele la galería.",
+    "photoCount_one": "{{count}} foto",
+    "photoCount_other": "{{count}} fotos"
+  },
+  "photo": {
+    "thisGuest": "este invitado",
+    "couldntShare": "No se pudo compartir",
+    "couldntRemove": "No se pudo quitar",
+    "pleaseTryAgain": "Inténtalo de nuevo.",
+    "removeConfirmTitle": "¿Quitar esta foto?",
+    "removeConfirmMessage": "Se elimina del álbum para todos.",
+    "cancel": "Cancelar",
+    "remove": "Quitar",
+    "removeBlockConfirmTitle": "¿Quitar y bloquear a {{guest}}?",
+    "removeBlockConfirmMessage": "Todas sus fotos se eliminan del álbum y no puede agregar más a este evento.",
+    "removeBlock": "Quitar y bloquear",
+    "reportSubject": "Everly - Reportar una foto",
+    "reportBody": "Evento {{eventId}}, foto {{photoId}}.\n\nQué está mal:\n",
+    "noMailApp": "Sin app de correo",
+    "reportFallback": "Escribe a {{email}} con el evento {{eventId}}, foto {{photoId}}, y lo revisaremos dentro de 24 horas.",
+    "removePhoto": "Quitar foto",
+    "removeAllFromGuest": "Quitar todas de {{guest}} y bloquear",
+    "reportPhoto": "Reportar foto",
+    "report": "Reportar",
+    "menuTitle": "Foto",
+    "close": "Cerrar",
+    "sharePhoto": "Compartir foto",
+    "removeOrReport": "Quitar o reportar foto"
+  },
+  "qr": {
+    "scanToJoin": "Escanea para unirte",
+    "subtitle": "Apunta una cámara a este código para unirte al evento y comenzar a agregar fotos.",
+    "noJoinCode": "Este evento no tiene código de acceso.",
+    "copyLink": "Copiar enlace",
+    "linkCopied": "Enlace copiado"
+  },
+  "scan": {
+    "permissionTitle": "Escanear QR del evento",
+    "permissionText": "Permite el acceso a la cámara para escanear el código QR de un evento y unirte.",
+    "allowCamera": "Permitir cámara",
+    "notNow": "Ahora no",
+    "hint": "Apunta al código QR del evento"
+  },
+  "upload": {
+    "uploadFailed": "Error al subir",
+    "pleaseTryAgain": "Inténtalo de nuevo.",
+    "notAcceptingTitle": "No acepta fotos",
+    "notAcceptingSubtitle": "Este evento puede haber terminado o alcanzado su límite de subidas.",
+    "sharedCount_one": "{{count}} foto compartida",
+    "sharedCount_other": "{{count}} fotos compartidas",
+    "yourName": "Tu nombre",
+    "namePlaceholder": "Se muestra bajo tus fotos",
+    "chooseFromLibrary": "Elegir de la galería"
+  },
+  "input": {
+    "clear": "Limpiar",
+    "hidePassword": "Ocultar contraseña",
+    "showPassword": "Mostrar contraseña"
+  },
+  "eventCard": {
+    "revealed": "Revelado",
+    "live": "En vivo",
+    "draft": "Borrador",
+    "unlimitedGuests": "∞ invitados",
+    "guestCount_one": "{{count}} invitado",
+    "guestCount_other": "{{count}} invitados"
+  },
+  "guests": {
+    "viewGroups": "Grupos",
+    "viewRsvp": "RSVP",
+    "viewMenu": "Menú",
+    "statusAttending": "Asistirán",
+    "statusDeclined": "Rechazaron",
+    "statusWaiting": "Pendientes",
+    "us": "nosotros",
+    "couldNotExport": "No se pudo exportar",
+    "tryAgain": "Inténtalo de nuevo.",
+    "downloadTitle": "Descargar lista de invitados",
+    "chooseFormat": "Elige un formato.",
+    "pdf": "PDF",
+    "csv": "Hoja de cálculo (CSV)",
+    "cancel": "Cancelar",
+    "renameOrDeleteGroup": "¿Renombrar o eliminar este grupo?",
+    "rename": "Renombrar",
+    "delete": "Eliminar",
+    "deleteGroupTitle": "¿Eliminar grupo?",
+    "deleteGroupBody": "Los invitados se moverán a Amigos.",
+    "statInvited": "Invitados",
+    "statAttending": "Asistirán",
+    "statWaiting": "Pendientes",
+    "statDeclined": "Rechazaron",
+    "emptyTitle": "Aún no hay invitados",
+    "noMatchesTitle": "Sin coincidencias",
+    "emptyBody": "Agrega tu primer invitado o pega una lista.",
+    "noMatchesBody": "Prueba otra búsqueda o filtro.",
+    "addGuest": "Agregar invitado",
+    "pasteList": "Pegar una lista",
+    "title": "Invitados",
+    "plusOne": "  acompañante",
+    "couple": "Pareja",
+    "ageStatsAll": "{{adults}} adultos · {{children}} niños · {{babies}} bebés",
+    "ageStatsAdultsChildren": "{{adults}} adultos · {{children}} niños",
+    "ageStatsAdultsBabies": "{{adults}} adultos · {{babies}} bebés",
+    "ageStatsAdults": "{{adults}} adultos",
+    "download": "Descargar",
+    "print": "Imprimir",
+    "filterAll": "Todos",
+    "filterAttending": "Asistirán",
+    "filterWaiting": "Pendientes",
+    "filterDeclined": "Rechazaron",
+    "searchPlaceholder": "Buscar invitados",
+    "groupNamePlaceholder": "Nombre del grupo",
+    "save": "Guardar",
+    "menuNotChosen": "No elegido",
+    "fabAddGuest": "+ Agregar invitado",
+    "fabAddList": "Agregar una lista",
+    "premiumTitle": "Lista de invitados"
+  },
+  "guestEdit": {
+    "us": "nosotros",
+    "removeGuestTitle": "¿Quitar invitado?",
+    "removeGuestBody": "Esto no se puede deshacer.",
+    "cancel": "Cancelar",
+    "remove": "Quitar",
+    "editGuest": "Editar invitado",
+    "addGuest": "Agregar invitado",
+    "fieldName": "Nombre",
+    "fieldGroup": "Grupo",
+    "fieldAge": "Edad",
+    "fieldMenu": "Menú",
+    "fieldStatus": "Estado",
+    "fieldContact": "Contacto",
+    "fieldNote": "Nota",
+    "guestNamePlaceholder": "Nombre del invitado",
+    "newGroup": "+ Nuevo grupo",
+    "groupNamePlaceholder": "Nombre del grupo",
+    "save": "Guardar",
+    "ageAdult": "Adulto",
+    "ageChild": "Niño",
+    "ageBaby": "Bebé",
+    "statusWaiting": "Pendiente",
+    "statusAttending": "Asistirá",
+    "statusDeclined": "Rechazó",
+    "phonePlaceholder": "Teléfono",
+    "emailPlaceholder": "Correo electrónico",
+    "addressPlaceholder": "Dirección",
+    "whatsappRsvp": "Pedir RSVP por WhatsApp",
+    "plusOneTitle": "Lleva acompañante",
+    "plusOneSubtitle": "Cuenta como una persona extra.",
+    "notePlaceholder": "Restricciones alimentarias, parentesco, etc.",
+    "saveAndAddAnother": "Guardar y agregar otro",
+    "removeGuest": "Quitar invitado",
+    "premiumTitle": "Lista de invitados",
+    "menuNotChosen": "No elegido"
+  },
+  "guestImport": {
+    "title": "Pega tu lista",
+    "explanation": "Un invitado por línea. Agrega un teléfono después de una coma si lo tienes.",
+    "placeholderExample": "Mamá y Papá, +1 555 123 4567\nChris - 555 987 6543\nSally",
+    "fieldGroup": "Grupo",
+    "guestsFound_one": "{{count}} invitado encontrado",
+    "guestsFound_other": "{{count}} invitados encontrados",
+    "importGuests_one": "Importar {{count}} invitado",
+    "importGuests_other": "Importar {{count}} invitados",
+    "importedTitle": "Importados",
+    "importedMessage_one": "{{count}} invitado agregado",
+    "importedMessage_other": "{{count}} invitados agregados",
+    "premiumTitle": "Lista de invitados"
+  },
+  "paywall": {
+    "purchaseFailedTitle": "Compra fallida",
+    "purchaseFailedBody": "Algo salió mal. No se te cobró.",
+    "restoredTitle": "Compras restauradas",
+    "restoredBody": "Tu suscripción está activa de nuevo en este dispositivo.",
+    "ok": "OK",
+    "nothingToRestoreTitle": "Nada para restaurar",
+    "nothingToRestoreBody": "No encontramos una suscripción activa para esta cuenta de la tienda.",
+    "restoreFailedBody": "No pudimos restaurar tus compras. Inténtalo de nuevo.",
+    "back": "Volver",
+    "close": "Cerrar",
+    "restore": "Restaurar",
+    "loadFailedTitle": "No se pudieron cargar los planes",
+    "checkConnection": "Revisa tu conexión e inténtalo de nuevo.",
+    "tryAgain": "Intentar de nuevo",
+    "loadFailedBody": "No pudimos cargar los planes. Revisa tu conexión e inténtalo de nuevo.",
+    "introTitleFirst": "Tu boda completa,",
+    "introTitleSecond": "planeada con Premium",
+    "introSubtitle": "TODA LA PLANIFICACIÓN DE TU BODA EN UN SOLO LUGAR",
+    "reminderTitle": "Te enviaremos un recordatorio antes de que termine tu prueba gratis",
+    "noPaymentDue": "NO HAY PAGOS AHORA",
+    "periodYear": "año",
+    "periodMonth": "mes",
+    "priceLineTrialMonthly_one": "{{days}} día gratis, luego {{price}} por {{period}} ({{monthly}}/mes)",
+    "priceLineTrialMonthly_other": "{{days}} días gratis, luego {{price}} por {{period}} ({{monthly}}/mes)",
+    "priceLineTrial_one": "{{days}} día gratis, luego {{price}} por {{period}}",
+    "priceLineTrial_other": "{{days}} días gratis, luego {{price}} por {{period}}",
+    "priceLineAnnualMonthly": "{{price}} por {{period}} ({{monthly}}/mes)",
+    "priceLine": "{{price}} por {{period}}",
+    "ctaContinue": "Continuar",
+    "ctaContinueFree": "Continuar gratis",
+    "ctaSubscribeMonthly": "Suscribirse por {{price}}/mes",
+    "ctaStartTrial_one": "Comenzar mi prueba gratis de {{days}} día",
+    "ctaStartTrial_other": "Comenzar mi prueba gratis de {{days}} días",
+    "ctaSubscribe": "Suscribirse",
+    "sunsetTitle": "Tu boda, a tu manera.",
+    "sunsetSubtitle": "Checklist, invitados, presupuesto y el álbum de fotos de tus invitados en un solo lugar."
+  },
+  "paywallExit": {
+    "title": "Antes de irte, pruébalo",
+    "titleDiscount": "Antes de irte: {{percent}}% de descuento en el plan anual",
+    "badge": "{{percent}}% DE DESCUENTO",
+    "subtitle_one": "Usa todas las herramientas de Everly Premium por {{days}} día. Cancela antes de que termine y no se te cobrará.",
+    "subtitle_other": "Usa todas las herramientas de Everly Premium por {{days}} días. Cancela antes de que termine y no se te cobrará.",
+    "pricePerYear": "{{price}}/año",
+    "priceNote_one": "{{days}} día gratis, luego {{price}} facturado anualmente. Cancela cuando quieras.",
+    "priceNote_other": "{{days}} días gratis, luego {{price}} facturado anualmente. Cancela cuando quieras."
+  },
+  "paywallIntro": {},
+  "paywallLinks": {
+    "restore": "Restaurar",
+    "terms": "Términos",
+    "privacy": "Privacidad"
+  },
+  "paywallPlans": {
+    "everlyPremium": "Everly Premium",
+    "loadingPlans": "Cargando planes…",
+    "loadFailed": "No pudimos cargar los planes. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "paywallReminder": {},
+  "planCard": {
+    "priceYearly": "{{price}}/año",
+    "priceMonthly": "{{price}}/mes",
+    "monthlyEquivalent": "solo {{monthly}}/mes",
+    "yearly": "Anual",
+    "monthly": "Mensual",
+    "trialBadge_one": "Prueba gratis de {{days}} día",
+    "trialBadge_other": "Prueba gratis de {{days}} días",
+    "bestPrice": "MEJOR PRECIO"
+  },
+  "premiumOnly": {
+    "isPartOfPremium": "{{title}} es parte de Premium",
+    "subtitle": "Tu checklist y el álbum del evento siguen siendo gratis. Premium agrega:",
+    "seePlans": "Ver planes Premium"
+  },
+  "noPaymentDue": {},
+  "trialTimeline": {
+    "todayTitle": "Hoy",
+    "todayBody": "Obtén acceso completo a todas las funciones Premium gratis.",
+    "reminderTitleDay": "Día {{day}}",
+    "reminderTitleTonight": "Esta noche",
+    "reminderBody": "Recibe un recordatorio de cuándo terminará tu prueba gratis.",
+    "startTitle": "Día {{day}}",
+    "startBody": "Tu suscripción Premium comienza hoy. Cancela en cualquier momento antes."
+  },
+  "priceLine": {},
+  "guestsCard": {
+    "title": "Invitados",
+    "total_one": "{{count}} en total",
+    "total_other": "{{count}} en total",
+    "confirmed": "Confirmados",
+    "pending": "Pendientes",
+    "declined": "Rechazados",
+    "premium": "Premium",
+    "emptySubtitle": "Aún no hay invitados",
+    "addList": "Agregar lista de invitados",
+    "premiumTeaser": "Ve quién confirmó de un vistazo"
+  },
+  "assistant": {
+    "open": "Pregúntale al asistente de bodas",
+    "title": "Asistente de bodas",
+    "close": "Cerrar",
+    "clear": "Borrar conversación",
+    "welcomeTitle": "Pregúntame lo que quieras sobre tu boda",
+    "welcomeSubtitle": "Puedo ver tu checklist, número de invitados y presupuesto, así que las respuestas son sobre tu boda.",
+    "suggestions": {
+      "thisWeek": "¿Qué deberíamos hacer esta semana?",
+      "onTrack": "¿Vamos bien?",
+      "budget": "¿Cómo deberíamos dividir nuestro presupuesto?",
+      "saveTheDate": "Ayúdame a escribir el save the date"
+    },
+    "placeholder": "Pregunta sobre tu boda…",
+    "send": "Enviar",
+    "thinking": "Pensando…",
+    "retry": "Intentar de nuevo",
+    "error": "No se pudo obtener una respuesta ahora. Revisa tu conexión e inténtalo de nuevo.",
+    "limit": "Has enviado muchos mensajes hoy. Inténtalo de nuevo mañana.",
+    "disclaimer": "Las respuestas de IA pueden ser incorrectas. Verifica fechas, precios y requisitos legales.",
+    "consentTitle": "Antes de preguntar",
+    "consentBody": "Para responder, Everly envía tus mensajes y un resumen de tu plan (sus nombres de pila, fecha de boda, cantidades y totales, nunca nombres de invitados) a DeepSeek, un proveedor de IA externo. No compartas información personal sensible. Más en nuestra Política de Privacidad.",
+    "consentAccept": "Acepto",
+    "consentDecline": "Ahora no"
+  },
+  "widget": {
+    "daysToGo": "días para la boda",
+    "dayToGo": "día para la boda",
+    "today": "¡Es hoy!",
+    "married": "Recién casados",
+    "upNext": "A CONTINUACIÓN",
+    "allDone": "Todo al día",
+    "rsvp": "{attending} de {invited} asistirán",
+    "tasks": "{done}/{total} tareas",
+    "emptyTitle": "Tu boda",
+    "emptySubtitle": "Abre Everly para crear tu plan"
+  },
+  "groupPicker": {
+    "title": "Elige un grupo",
+    "newGroup": "Nuevo grupo"
+  },
+  "paymentReminder": {
+    "title": "Vence mañana: {{label}}",
+    "titleInstallment": "Cuota {{index}}/{{count}} vence mañana: {{label}}",
+    "body": "{{amount}}. Abre Everly y márcalo como pagado cuando pagues."
+  },
+  "receipts": {
+    "sectionTitle": "Recibos",
+    "addButton": "Agregar recibo",
+    "caption": "Una foto o PDF del pago. Se guarda en este celular.",
+    "addTitle": "Agregar recibo",
+    "camera": "Tomar foto",
+    "library": "Elegir de fotos",
+    "file": "Archivo (PDF)",
+    "cancel": "Cancelar",
+    "remove": "Quitar",
+    "removeTitle": "¿Quitar este recibo?",
+    "open": "Abrir recibo",
+    "close": "Cerrar",
+    "share": "Compartir",
+    "permissionTitle": "Se necesita acceso",
+    "permissionBody": "Permite que Everly use la cámara o las fotos en Ajustes para adjuntar recibos.",
+    "errorTitle": "No se pudo adjuntar",
+    "errorBody": "Algo salió mal al guardar este recibo. Inténtalo de nuevo."
+  },
+  "seating": {
+    "title": "Plano de mesas",
+    "premiumTitle": "El plano de mesas",
+    "tableN": "Mesa {{n}}",
+    "cancel": "Cancelar",
+    "done": "Listo",
+    "save": "Guardar",
+    "setup": {
+      "heading": "Dibuja tu salón de recepción",
+      "body": "Ingresa el tamaño del salón y Everly distribuye las mesas para tu lista de invitados. Luego arrastra, gira y sienta a cada quien donde quieras.",
+      "width": "Ancho",
+      "length": "Largo",
+      "preset0": "Pequeño",
+      "preset1": "Mediano",
+      "preset2": "Grande",
+      "area": "{{area}} m² de salón.",
+      "tablesNeeded": "Tus {{heads}} invitados necesitan alrededor de {{tables}} mesas.",
+      "autoLayout": "Distribuye las mesas por mí",
+      "empty": "Comenzar con un salón vacío",
+      "invalidTitle": "Revisa el tamaño del salón",
+      "invalidBody": "El ancho y el largo van de {{min}} a {{max}} metros."
+    },
+    "roomTooSmallTitle": "El salón es demasiado pequeño",
+    "roomTooSmallBody": "Solo caben {{placed}} de las {{wanted}} mesas. Haz el salón más grande o usa mesas más grandes.",
+    "noTablesTitle": "Aún no hay mesas",
+    "noTablesBody": "Agrega una mesa primero y luego sienta a tus invitados.",
+    "noGuestsTitle": "Aún no hay invitados",
+    "noGuestsBody": "Agrega personas a tu lista de invitados para sentarlas aquí.",
+    "notEnoughSeatsTitle": "No hay suficientes asientos",
+    "notEnoughSeatsBody_one": "{{count}} invitado sigue sin asiento. Agrega una mesa o más sillas.",
+    "notEnoughSeatsBody_other": "{{count}} invitados siguen sin asiento. Agrega una mesa o más sillas.",
+    "emptyHint": "Toca “Agregar” para colocar mesas, pista de baile, barra…",
+    "fit": "Ajustar el salón",
+    "stats": "{{seated}} de {{total}} invitados sentados · {{tables}} mesas · {{seats}} asientos",
+    "add": "Agregar",
+    "seatEveryone": "Sentar a todos",
+    "seatsTaken": "{{taken}} de {{seats}} asientos ocupados",
+    "guests": "Invitados",
+    "seats": "asientos",
+    "width": "ancho",
+    "depth": "fondo",
+    "rotate": "Girar",
+    "duplicate": "Duplicar",
+    "delete": "Eliminar",
+    "addTitle": "Agregar al salón",
+    "menu": {
+      "title": "Más opciones",
+      "roomSize": "Tamaño del salón",
+      "autoLayout": "Distribuir mesas de nuevo",
+      "autoLayoutTitle": "¿Comenzar un nuevo plano?",
+      "autoLayoutBody": "Esto reemplaza todo el salón, incluyendo quién se sienta dónde.",
+      "replace": "Reemplazar",
+      "autoAssign": "Sentar a todos sin mesa",
+      "exportPdf": "Exportar PDF",
+      "print": "Imprimir",
+      "clearGuests": "Quitar a todos de las mesas",
+      "clearGuestsTitle": "¿Quitar a todos de las mesas?",
+      "clearGuestsBody": "Las mesas se quedan donde están. Solo se limpia la asignación.",
+      "clear": "Quitar",
+      "startOver": "Empezar de nuevo",
+      "startOverTitle": "¿Empezar de nuevo?",
+      "startOverBody": "Esto elimina el salón y todo lo que contiene.",
+      "startOverConfirm": "Eliminar el salón"
+    },
+    "sheet": {
+      "atThisTable": "En esta mesa",
+      "noTable": "Sin mesa",
+      "otherTables": "En otras mesas",
+      "fullTitle": "Mesa llena",
+      "fullBody": "Esta mesa tiene {{seats}} asientos. Agrega sillas o elige otra mesa.",
+      "freeSeats_one": "{{count}} asiento libre",
+      "freeSeats_other": "{{count}} asientos libres",
+      "full": "llena",
+      "search": "Buscar invitados",
+      "emptyTable": "Nadie aquí todavía. Toca un invitado abajo para sentarlo.",
+      "noGuestsYet": "Tu lista de invitados está vacía. Agrega invitados primero."
+    },
+    "kinds": {
+      "round": "Mesa redonda",
+      "rect": "Mesa larga",
+      "couple": "Mesa de la pareja",
+      "dance": "Pista de baile",
+      "stage": "Escenario",
+      "dj": "DJ / Banda",
+      "bar": "Barra",
+      "buffet": "Buffet",
+      "cake": "Pastel",
+      "sweets": "Mesa de postres",
+      "lounge": "Lounge",
+      "photo": "Cabina de fotos",
+      "kids": "Zona infantil",
+      "entrance": "Entrada"
+    },
+    "export": {
+      "title": "Plano de mesas",
+      "roomSize": "Salón: {{width}} × {{length}} m",
+      "byTable": "Quién se sienta dónde",
+      "noGuests": "Aún no hay invitados"
+    },
+    "back": "Volver",
+    "deleteConfirmTitle": "¿Eliminar {{name}}?",
+    "deleteConfirmBody_one": "{{count}} invitado se sienta aquí y volverá a la lista sin mesa.",
+    "deleteConfirmBody_other": "{{count}} invitados se sientan aquí y volverán a la lista sin mesa."
+  },
+  "invitation": {
+    "title": "Invitación digital",
+    "template": "Plantilla",
+    "auto": "Automático",
+    "autoHint": "Combina con el color de tu boda",
+    "themes": {
+      "ruby": "Rubí",
+      "rose": "Rosado",
+      "burgundy": "Burdeos",
+      "ivory": "Marfil"
+    },
+    "schedule": "Programa",
+    "schedulePlaceholder": "Qué va a pasar",
+    "addItem": "+ Agregar",
+    "suggestSchedule": "Sugerir programa",
+    "suggested": {
+      "ceremony": "Ceremonia",
+      "reception": "Recepción",
+      "party": "Fiesta"
+    },
+    "time": "Hora",
+    "location": "Lugar",
+    "venueName": "Nombre del lugar",
+    "venueAddress": "Dirección",
+    "mapsLink": "Enlace de mapas",
+    "mapsHint": "Pega el enlace de Google Maps o Apple Maps",
+    "dressCode": "Código de vestimenta",
+    "dressCodePlaceholder": "ej. Formal",
+    "gifts": "Regalos",
+    "giftsPlaceholder": "Comparte tu lista de regalos o deseos",
+    "rsvp": "Enlace de RSVP",
+    "rsvpHint": "Un formulario o enlace de WhatsApp donde los invitados confirmen",
+    "preview": "Vista previa",
+    "share": "Compartir",
+    "shareMessage": "{{names}} te invitan a nuestra boda: {{link}}",
+    "error": "No se pudo crear el enlace. Revisa tu conexión.",
+    "needNames": "Primero agrega ambos nombres en la pestaña Plan.",
+    "optional": "Opcional"
+  }
+}

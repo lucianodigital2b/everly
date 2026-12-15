@@ -14,7 +14,7 @@ import { authStore } from '../../zustand/auth-store';
 import actions from '../../zustand/auth-store/actions';
 import { t, LANGUAGE, LANGUAGE_CHOICE, DEVICE_LANGUAGE, setAppLanguage, type AppLanguage } from '../../i18n';
 
-const LANGUAGE_NAMES: Record<AppLanguage, string> = { en: 'English', pt: 'Português' };
+const LANGUAGE_NAMES: Record<AppLanguage, string> = { en: 'English', pt: 'Português', es: 'Español' };
 
 const SUPPORT_EMAIL = 'luciano@getclevernote.app';
 const PRIVACY_URL = 'https://everly.koffeecode.com/privacy';
@@ -92,6 +92,7 @@ export default function SettingsScreen() {
     Alert.alert(t('settings.languageTitle'), t('settings.languageMessage'), [
       { text: `English${mark('en')}`, onPress: () => setAppLanguage('en') },
       { text: `Português${mark('pt')}`, onPress: () => setAppLanguage('pt') },
+      { text: `Español${mark('es')}`, onPress: () => setAppLanguage('es') },
       {
         text: `${t('settings.languageDevice', { language: LANGUAGE_NAMES[DEVICE_LANGUAGE] })}${mark(null)}`,
         onPress: () => setAppLanguage(null),

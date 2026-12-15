@@ -32,6 +32,7 @@ function buildBody(): InvitationBody {
     date_estimated: state.dateEstimated,
     color_hex: VIBE_COLORS.find((c) => c.id === state.vibe.color)?.hex ?? null,
     footer: footerText(state.vibe),
+    // The invitation page has only en/pt copy for now: Spanish invites go out in English.
     locale: i18n.language?.startsWith('pt') ? 'pt' : 'en',
     theme: invitation.theme,
     details: buildInvitationDetails(invitation),
