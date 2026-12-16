@@ -6,6 +6,8 @@ import {
   Pressable,
   Image,
   AccessibilityInfo,
+  Platform,
+  type TextStyle,
   useWindowDimensions,
 } from "react-native";
 import Animated, {
@@ -18,6 +20,9 @@ import Animated, {
   useFrameCallback,
   withTiming,
   withRepeat,
+  withDelay,
+  interpolate,
+  Extrapolation,
   useReducedMotion,
 } from "react-native-reanimated";
 import { Asset } from "expo-asset";
@@ -79,15 +84,142 @@ const BEATS: Beat[] = [
   { photo: 4, kind: "end", ms: 3000, haptic: "success", dim: 0.6 },
 ];
 
-const LINE_ENTER = new Keyframe({
-  0: { opacity: 0, transform: [{ translateY: 10 }] },
-  100: { opacity: 1, transform: [{ translateY: 0 }], easing: EASE_OUT },
-}).duration(900);
+const LINE_EXIT = new Keyframe({
+  0: { opacity: 1, transform: [{ translateY: 0 }] },
+  100: { opacity: 0, transform: [{ translateY: -8 }], easing: Easing.in(Easing.quad) },
+}).duration(350);
 
-const BIG_ENTER = new Keyframe({
-  0: { opacity: 0, transform: [{ scale: 1.06 }] },
-  100: { opacity: 1, transform: [{ scale: 1 }], easing: EASE_OUT },
-}).duration(500);
+// How each kind of beat reveals its words: blur radius, stagger between words,
+// time per word, how far a word rises and how big it starts.
+type Reveal = { blur: number; stagger: number; duration: number; rise: number; scaleFrom: number };
+const REVEAL: Record<"line" | "italic" | "stacc" | "big" | "wordmark" | "tagline", Reveal> = {
+  line: { blur: 14, stagger: 120, duration: 900, rise: 14, scaleFrom: 1 },
+  italic: { blur: 18, stagger: 160, duration: 1000, rise: 16, scaleFrom: 1 },
+  stacc: { blur: 16, stagger: 0, duration: 260, rise: 0, scaleFrom: 1.18 },
+  big: { blur: 28, stagger: 0, duration: 520, rise: 0, scaleFrom: 1.12 },
+  wordmark: { blur: 22, stagger: 0, duration: 1400, rise: 10, scaleFrom: 1.04 },
+  tagline: { blur: 10, stagger: 90, duration: 800, rise: 8, scaleFrom: 1 },
+};
+
+// The blurred copy of a word. iOS: transparent glyphs whose shadow is the blur.
+// Android: the same text through a blur filter (RN 0.76+, Android only).
+const IS_IOS = Platform.OS === "ios";
+function ghostText(blur: number): TextStyle | null {
+  return IS_IOS
+    ? {
+        color: "transparent",
+        textShadowColor: IVORY,
+        textShadowOffset: { width: 0, height: 0 },
+        textShadowRadius: blur,
+      }
+    : null;
+}
+function ghostView(blur: number) {
+  return IS_IOS ? null : ({ filter: [{ blur: blur * 0.6 }] } as object);
+}
+
+// One word: a blurred copy fades out while the sharp word fades in and settles.
+// Both copies carry padding equal to the blur (cancelled by a negative margin)
+// so the blur isn't clipped at the edges of the text box.
+function BlurWord({
+  word,
+  style,
+  reveal,
+  delay,
+  fit,
+}: {
+  word: string;
+  style: TextStyle;
+  reveal: Reveal;
+  delay: number;
+  fit?: boolean;
+}) {
+  const p = useSharedValue(0);
+  const pad = reveal.blur;
+
+  useEffect(() => {
+    p.set(withDelay(delay, withTiming(1, { duration: reveal.duration, easing: EASE_OUT })));
+  }, [p, delay, reveal.duration]);
+
+  const wrapStyle = useAnimatedStyle(() => {
+    const v = p.get();
+    return {
+      opacity: interpolate(v, [0, 0.3], [0, 1], Extrapolation.CLAMP),
+      transform: [
+        { translateY: (1 - v) * reveal.rise },
+        { scale: 1 + (1 - v) * (reveal.scaleFrom - 1) },
+      ] as [{ translateY: number }, { scale: number }],
+    };
+  });
+  const sharpStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(p.get(), [0.25, 1], [0, 1], Extrapolation.CLAMP),
+  }));
+  const ghostOpacity = useAnimatedStyle(() => ({
+    opacity: interpolate(p.get(), [0, 0.8], [1, 0], Extrapolation.CLAMP),
+  }));
+
+  const fitProps = fit ? { numberOfLines: 1, adjustsFontSizeToFit: true } : {};
+  const padStyle = { padding: pad };
+
+  return (
+    <Animated.View style={[{ margin: -pad }, fit && styles.fitWrap, wrapStyle]}>
+      <Animated.Text style={[style, padStyle, sharpStyle]} maxFontSizeMultiplier={1.2} {...fitProps}>
+        {word}
+      </Animated.Text>
+      <Animated.View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, ghostView(pad), ghostOpacity]}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        <Text style={[style, padStyle, ghostText(pad)]} maxFontSizeMultiplier={1.2} {...fitProps}>
+          {word}
+        </Text>
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+// A phrase revealed word by word, wrapping and centered like the text it replaces.
+// With reduced motion it's the plain text with a fade.
+function BlurWords({
+  text,
+  style,
+  reveal,
+  delay = 0,
+  fit,
+  reduced,
+}: {
+  text: string;
+  style: TextStyle;
+  reveal: Reveal;
+  delay?: number;
+  fit?: boolean;
+  reduced: boolean;
+}) {
+  if (reduced) {
+    return (
+      <Animated.Text
+        entering={FadeIn.duration(500).delay(delay)}
+        style={style}
+        maxFontSizeMultiplier={1.2}
+        numberOfLines={fit ? 1 : undefined}
+        adjustsFontSizeToFit={fit}
+      >
+        {text}
+      </Animated.Text>
+    );
+  }
+  const words = fit ? [text] : text.split(/\s+/).filter(Boolean);
+  const space = (style.fontSize ?? 20) * 0.26;
+  return (
+    <View style={[styles.words, { columnGap: space }, fit && styles.fitWrap]} accessible accessibilityLabel={text}>
+      {words.map((w, i) => (
+        <BlurWord key={`${i}-${w}`} word={w} style={style} reveal={reveal} delay={delay + i * reveal.stagger} fit={fit} />
+      ))}
+    </View>
+  );
+}
 
 function fireHaptic(type: Haptic) {
   const done = () => {};
@@ -269,63 +401,47 @@ export default function Intro() {
   };
 
   const current = started ? BEATS[beat] : null;
-  const enterLine = reduced ? FadeIn.duration(500) : LINE_ENTER;
-  const exitLine = reduced ? FadeOut.duration(300) : FadeOut.duration(350);
+  const exitLine = reduced ? FadeOut.duration(300) : LINE_EXIT;
 
   const renderText = (b: Beat, i: number) => {
     switch (b.kind) {
       case "line":
       case "italic":
         return (
-          <Animated.Text
-            key={i}
-            entering={enterLine}
-            exiting={exitLine}
-            style={b.kind === "line" ? styles.line : styles.italic}
-            maxFontSizeMultiplier={1.2}
-          >
-            {t(b.key!)}
-          </Animated.Text>
+          <Animated.View key={i} exiting={exitLine} style={styles.phrase}>
+            <BlurWords
+              text={t(b.key!)}
+              style={b.kind === "line" ? styles.line : styles.italic}
+              reveal={REVEAL[b.kind]}
+              reduced={reduced}
+            />
+          </Animated.View>
         );
       case "stacc": {
         const o = STACC_OFFSETS[b.stacc ?? 0];
         return (
-          <Text
-            key={i}
-            style={[styles.stacc, { transform: [{ translateX: o.x }, { translateY: o.y }] }]}
-            maxFontSizeMultiplier={1.2}
-          >
-            {t(b.key!)}
-          </Text>
+          <View key={i} style={{ transform: [{ translateX: o.x }, { translateY: o.y }] }}>
+            <BlurWords text={t(b.key!)} style={styles.stacc} reveal={REVEAL.stacc} reduced={reduced} />
+          </View>
         );
       }
       case "big":
         return (
-          <Animated.Text
-            key={i}
-            entering={reduced ? FadeIn.duration(500) : BIG_ENTER}
-            exiting={FadeOut.duration(300)}
-            style={styles.big}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            maxFontSizeMultiplier={1.2}
-          >
-            {t(b.key!)}
-          </Animated.Text>
+          <Animated.View key={i} exiting={FadeOut.duration(300)} style={styles.phrase}>
+            <BlurWords text={t(b.key!)} style={styles.big} reveal={REVEAL.big} fit reduced={reduced} />
+          </Animated.View>
         );
       case "end":
         return (
           <View key={i} style={styles.end}>
-            <Animated.Text entering={FadeIn.duration(1200)} style={styles.wordmark} maxFontSizeMultiplier={1.2}>
-              everly
-            </Animated.Text>
-            <Animated.Text
-              entering={FadeIn.duration(1000).delay(700)}
+            <BlurWords text="everly" style={styles.wordmark} reveal={REVEAL.wordmark} reduced={reduced} />
+            <BlurWords
+              text={t("intro.tagline")}
               style={styles.tagline}
-              maxFontSizeMultiplier={1.2}
-            >
-              {t("intro.tagline")}
-            </Animated.Text>
+              reveal={REVEAL.tagline}
+              delay={700}
+              reduced={reduced}
+            />
           </View>
         );
     }
@@ -423,6 +539,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 32,
   },
+  phrase: { alignSelf: "stretch", alignItems: "center" },
+  words: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  fitWrap: { alignSelf: "stretch" },
   line: {
     fontFamily: "Cormorant-Light",
     fontSize: 31,

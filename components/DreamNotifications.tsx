@@ -7,6 +7,7 @@ import { colors } from '../constants/colors';
 import { typography } from '../constants/typography';
 import { t } from '../i18n';
 import { SourceLogo } from './SourceLogo';
+import { TypewriterText, typewriterDuration } from './TypewriterText';
 
 /**
  * "Imagine waking up to this the day after": the wedding the plan gets them,
@@ -16,7 +17,8 @@ import { SourceLogo } from './SourceLogo';
 
 const COMPACT = Dimensions.get('window').height < 750;
 const ICON = COMPACT ? 40 : 48;
-const FIRST_AT = 350;
+// The title types itself out first; the notifications start landing after it.
+const TITLE_DELAY = 250;
 const STAGGER = 550;
 
 function Messages({ size }: { size: number }) {
@@ -41,6 +43,8 @@ type Note = { key: string; icon: (size: number) => React.ReactNode; sender: stri
 
 export function DreamNotifications() {
   const reduced = useReducedMotion();
+  const title = t('plan.wizard.dreamTitle');
+  const FIRST_AT = typewriterDuration(title, TITLE_DELAY) + 250;
 
   const notes: Note[] = [
     {
@@ -76,15 +80,18 @@ export function DreamNotifications() {
       setTimeout(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light), FIRST_AT + i * STAGGER + 120),
     );
     return () => timers.forEach(clearTimeout);
-  }, [reduced]);
+  }, [reduced, FIRST_AT]);
 
   const captionAt = FIRST_AT + notes.length * STAGGER + 150;
 
   return (
     <View>
-      <Text style={styles.title} maxFontSizeMultiplier={1.2}>
-        {t('plan.wizard.dreamTitle')}
-      </Text>
+      <TypewriterText
+        text={title}
+        delay={TITLE_DELAY}
+        style={styles.title}
+        maxFontSizeMultiplier={1.2}
+      />
 
       <View style={styles.stack}>
         {notes.map((note, i) => (

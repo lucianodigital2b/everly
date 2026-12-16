@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PressableScale } from '../../components/home/PressableScale';
 import { t, LOCALE_TAG, LANGUAGE } from '../../i18n';
 import { communityLinkFor } from '../../constants/community';
-import { CommunityInvite } from '../../components/CommunityInvite';
+import { COMMUNITY_REVEAL_MS, CommunityInvite } from '../../components/CommunityInvite';
 import { TaskCheck } from '../../components/TaskCheck';
 import Animated, {
   Easing,
@@ -24,6 +24,10 @@ import Animated, {
   FadeOut,
   LayoutAnimationConfig,
   LinearTransition,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
@@ -35,8 +39,8 @@ import {
   ListChecks,
   Users,
   Wallet,
-  ChevronRight,
   ChevronLeft,
+  ChevronRight,
   ChevronDown,
   FileText,
   Plus,
@@ -300,6 +304,31 @@ function SetupWizard() {
   const currentYear = today.getFullYear();
   const currentMonth = today.getMonth() + 1;
   const stepId = WIZARD_STEPS[step];
+  const reducedMotion = useReducedMotion();
+
+  // The progress bar glides to each new step instead of jumping.
+  const progress = useSharedValue(((step + 1) / WIZARD_STEPS.length) * 100);
+  useEffect(() => {
+    progress.value = withTiming(((step + 1) / WIZARD_STEPS.length) * 100, {
+      duration: reducedMotion ? 0 : 600,
+      easing: Easing.bezier(0.22, 1, 0.36, 1),
+    });
+  }, [step, reducedMotion]);
+  const progressFillStyle = useAnimatedStyle(() => ({ width: `${progress.value}%` }));
+
+  // The community step builds itself up piece by piece; Continue waits until
+  // the last piece is in, so it can't be tapped (or seen) before the rest.
+  const holdFooter = stepId === 'community' && !reducedMotion;
+  const [footerHeld, setFooterHeld] = useState(holdFooter);
+  useEffect(() => {
+    if (!holdFooter) {
+      setFooterHeld(false);
+      return;
+    }
+    setFooterHeld(true);
+    const timer = setTimeout(() => setFooterHeld(false), COMMUNITY_REVEAL_MS);
+    return () => clearTimeout(timer);
+  }, [holdFooter]);
 
   useEffect(() => {
     posthog?.capture('onboarding_step_viewed', {
@@ -526,10 +555,6 @@ function SetupWizard() {
           dateEstimated={dateEstimated}
           // Ruby (the theatre curtain) opens the stories: it is the showpiece.
           initialTheme={inviteTheme ?? 'ruby'}
-          stepLabel={t('plan.wizard.stepLabel', {
-            current: step + 1,
-            total: WIZARD_STEPS.length,
-          })}
           onBack={() => {
             posthog?.capture('onboarding_step_back', { from_step_id: stepId });
             setStep((prev) => prev - 1);
@@ -589,34 +614,31 @@ function SetupWizard() {
         ]}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.wizardHeaderRow}>
-          {step > 0 ? (
-            <Pressable
-              onPress={() => {
-                posthog?.capture('onboarding_step_back', { from_step_id: stepId });
-                setStep((prev) => prev - 1);
-              }}
-              hitSlop={8}
-            >
-              <ChevronLeft size={26} color={colors.textPrimary} />
-            </Pressable>
-          ) : (
-            <View style={styles.wizardHeaderSpacer} />
-          )}
-          <Text style={styles.wizardStepLabel}>
-            {t('plan.wizard.stepLabel', { current: step + 1, total: WIZARD_STEPS.length })}
-          </Text>
-          <View style={styles.wizardHeaderSpacer} />
-        </View>
+        {/* "O Dia Seguinte" (dream) is a full-bleed moment: no back button or
+            progress bar there. */}
+        {stepId !== 'dream' && (
+          <>
+            <View style={styles.wizardHeaderRow}>
+              {step > 0 ? (
+                <Pressable
+                  onPress={() => {
+                    posthog?.capture('onboarding_step_back', { from_step_id: stepId });
+                    setStep((prev) => prev - 1);
+                  }}
+                  hitSlop={8}
+                >
+                  <ChevronLeft size={26} color={colors.textPrimary} />
+                </Pressable>
+              ) : (
+                <View style={styles.wizardHeaderSpacer} />
+              )}
+            </View>
 
-        <View style={styles.wizardProgressTrack}>
-          <View
-            style={[
-              styles.wizardProgressFill,
-              { width: `${((step + 1) / WIZARD_STEPS.length) * 100}%` },
-            ]}
-          />
-        </View>
+            <View style={styles.wizardProgressTrack}>
+              <Animated.View style={[styles.wizardProgressFill, progressFillStyle]} />
+            </View>
+          </>
+        )}
 
         {/* Each step is centred vertically between the progress bar and
             the button, which sits at the bottom. */}
@@ -1007,7 +1029,10 @@ function SetupWizard() {
       {/* Pinned to the bottom (the tab bar is hidden during the wizard, see
           app/(tabs)/_layout.tsx), clearing the home indicator. With the keyboard
           up the footer only needs to clear the keyboard. */}
-      <View
+      <Animated.View
+        key={holdFooter ? 'footer-held' : 'footer'}
+        entering={holdFooter ? FadeIn.delay(COMMUNITY_REVEAL_MS).duration(350) : undefined}
+        pointerEvents={footerHeld ? 'none' : 'auto'}
         style={[
           styles.wizardFooter,
           {
@@ -1021,7 +1046,16 @@ function SetupWizard() {
             styles.wizardFooterButton,
             !valid && styles.primaryButtonDisabled,
           ]}
-          onPress={step < WIZARD_STEPS.length - 1 ? () => setStep((prev) => prev + 1) : startBuild}
+          onPress={() => {
+            if (step < WIZARD_STEPS.length - 1) {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setStep((prev) => prev + 1);
+            } else {
+              // The last tap builds the plan: a firmer buzz.
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              startBuild();
+            }
+          }}
           disabled={!valid}
         >
           <Text style={styles.primaryButtonText}>
@@ -1030,7 +1064,7 @@ function SetupWizard() {
               : t('plan.wizard.buildMyPlan')}
           </Text>
         </Pressable>
-      </View>
+      </Animated.View>
     </KeyboardAvoidingView>
   );
 }
@@ -1862,18 +1896,10 @@ const styles = StyleSheet.create({
   wizardHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
+    minHeight: 26,
   },
   wizardHeaderSpacer: {
     width: 26,
-  },
-  wizardStepLabel: {
-    fontFamily: typography.fonts.semibold,
-    fontSize: typography.sizes.caption,
-    color: colors.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
   },
   wizardProgressTrack: {
     height: 4,

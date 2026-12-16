@@ -6,11 +6,12 @@
  * plan name, its exact duration, the price, what the subscriber receives, the
  * renewal terms in plain language, and working Terms / Privacy links.
  *
- * The first open after onboarding runs two steps: the intro ("we want you
- * to try it for free"), then the plans. Later opens (including the hard gate)
- * start on the plans. The trial-reminder step (1, the bell) is off since
- * 11/12/2026: the app no longer sends a "trial ends tomorrow" notification,
- * so nothing on screen may promise one.
+ * The first open after onboarding runs three steps: the intro ("we want you
+ * to try it for free"), the trial reminder (the bell), then the plans. Later
+ * opens (including the hard gate) start on the plans. A default plan without
+ * a free trial skips the reminder: it would promise a reminder for a trial
+ * that does not exist. The A/B test (`paywall-variant`) only swaps the last
+ * screen, the plans.
  */
 import {
   useCallback,
@@ -34,6 +35,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
+import * as Notifications from 'expo-notifications';
+
+// PermissionResponse (expo-modules-core) doesn't resolve for tsc here.
+type Perm = { granted: boolean; canAskAgain: boolean };
 import Animated, {
   FadeIn,
   FadeOut,
@@ -62,6 +67,7 @@ import { ExitOffer } from '../components/paywall/ExitOffer';
 import { PaywallSunset } from '../components/paywall/PaywallSunset';
 import { usePaywallVariant } from '../hooks/usePaywallVariant';
 import { usePostHog } from 'posthog-react-native';
+import { scheduleTrialReminder } from '../services/trialReminder';
 import { t, LOCALE_TAG } from '../i18n';
 
 /** The plans this screen sells, in display order. */
@@ -143,8 +149,8 @@ export default function PaywallScreen() {
   }, [variant, paywallMode, posthog]);
 
   useEffect(() => {
-    // The sunset variant is a single screen: no steps to report.
-    if (variant !== 'control') return;
+    // Both variants run the same intro and bell; only step 2 differs.
+    if (variant === null) return;
     posthog?.capture('paywall_step_viewed', { step });
   }, [variant, step, posthog]);
 
@@ -313,6 +319,13 @@ export default function PaywallScreen() {
             product: pkg.product.identifier,
           });
         }
+        if (pkgTrial) {
+          // The reminder the timeline promised. Fire and forget.
+          scheduleTrialReminder({
+            trialDays: pkgTrial,
+            price: pkg.product.priceString,
+          });
+        }
         closeAfterSuccess();
       } else if (result?.error?.userCancelled) {
         posthog?.capture('paywall_purchase_cancelled', planProps(pkg, offer));
@@ -385,6 +398,17 @@ export default function PaywallScreen() {
     }
   }
 
+  async function handleReminderPermission() {
+    try {
+      const perm = (await Notifications.getPermissionsAsync()) as Perm;
+      if (!perm.granted && perm.canAskAgain) {
+        await Notifications.requestPermissionsAsync();
+      }
+    } catch (e) {
+      console.warn('[Paywall] reminder permission failed', e);
+    }
+  }
+
   function handleSelectPlan(pkg: PurchasesPackage) {
     if (pkg.identifier === selectedId) return;
     Haptics.selectionAsync();
@@ -393,13 +417,16 @@ export default function PaywallScreen() {
   }
 
   function goBack() {
-    setStep(0);
+    if (step === 2 && selectedTrial) setStep(1);
+    else setStep(0);
   }
 
   async function handlePrimaryPress() {
     if (step === 0) {
       Haptics.selectionAsync();
-      // The trial-reminder step (1) is off: no trial-ending notification is sent.
+      setStep(selectedTrial ? 1 : 2);
+    } else if (step === 1) {
+      await handleReminderPermission();
       setStep(2);
     } else {
       await handlePurchase();
@@ -494,7 +521,8 @@ export default function PaywallScreen() {
     );
   }
 
-  if (variant === 'sunset') {
+  // The A/B test swaps only the last screen: intro and bell are the same.
+  if (variant === 'sunset' && step === 2) {
     return (
       <View style={styles.screen}>
         <PaywallSunset

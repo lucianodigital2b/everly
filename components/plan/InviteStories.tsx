@@ -57,7 +57,6 @@ type Props = {
   dateISO: string | null;
   dateEstimated: boolean;
   initialTheme: InvitationTheme;
-  stepLabel: string;
   onBack: () => void;
   /** Leaves the step without picking a model (the theme stays unset). */
   onSkip: (meta: { viewed: InvitationTheme[]; interactions: number }) => void;
@@ -108,7 +107,6 @@ export function InviteStories({
   dateISO,
   dateEstimated,
   initialTheme,
-  stepLabel,
   onBack,
   onSkip,
   onChoose,
@@ -470,7 +468,6 @@ export function InviteStories({
 
           <View style={styles.topTitleGroup}>
             <Text style={styles.title}>{t('plan.invite.title')}</Text>
-            <Text style={styles.stepLabel}>{stepLabel}</Text>
           </View>
 
           <View style={styles.topSpacer} />
@@ -688,12 +685,6 @@ const styles = StyleSheet.create({
     fontFamily: typography.fonts.semibold,
     fontSize: 15,
     color: Colors.white,
-  },
-  stepLabel: {
-    fontFamily: typography.fonts.regular,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.85)',
-    marginTop: 2,
   },
   bottomPanel: {
     position: 'absolute',

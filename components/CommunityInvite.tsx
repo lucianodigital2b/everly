@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { Dimensions, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
@@ -11,6 +12,13 @@ import { colors } from '../constants/colors';
 import { typography } from '../constants/typography';
 
 const COMPACT = Dimensions.get('window').height < 750;
+
+const BENEFIT_COUNT = 3;
+const JOIN_DELAY_MS = 450 + BENEFIT_COUNT * 180 + 120;
+const JOIN_FADE_MS = 500;
+// When the last piece (join button + footnote) has finished fading in. The
+// wizard holds its Continue button back until then.
+export const COMMUNITY_REVEAL_MS = JOIN_DELAY_MS + JOIN_FADE_MS;
 
 export function WhatsAppGlyph({ size = 24, color = '#FFFFFF' }: { size?: number; color?: string }) {
   return (
@@ -110,22 +118,32 @@ export function CommunityInvite({ onJoined }: { onJoined: () => void }) {
         ))}
       </View>
 
-      <Animated.View entering={reduced ? undefined : FadeIn.delay(450 + benefits.length * 180 + 120).duration(500)}>
-        <Pressable
+      <Animated.View entering={reduced ? undefined : FadeIn.delay(JOIN_DELAY_MS).duration(JOIN_FADE_MS)}>
+        {/* TouchableOpacity, not Pressable: NativeWind's Pressable drops
+            function styles and the button lost its background and layout. */}
+        <TouchableOpacity
           onPress={handleJoin}
+          activeOpacity={0.85}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.joinButton, pressed && styles.joinPressed]}
+          style={styles.joinButton}
         >
-          <WhatsAppGlyph size={20} />
-          <Text style={styles.joinLabel} maxFontSizeMultiplier={1.2}>
-            {t('plan.wizard.communityJoin')}
-          </Text>
-        </Pressable>
-      </Animated.View>
+          <LinearGradient
+            colors={['#4BE584', '#25D366', '#13B050']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.joinGradient}
+          >
+            <WhatsAppGlyph size={24} />
+            <Text style={styles.joinLabel} maxFontSizeMultiplier={1.2}>
+              {t('plan.wizard.communityJoin')}
+            </Text>
+          </LinearGradient>
+        </TouchableOpacity>
 
-      <Text style={styles.footnote} maxFontSizeMultiplier={1.2}>
-        {t('plan.wizard.communityFootnote')}
-      </Text>
+        <Text style={styles.footnote} maxFontSizeMultiplier={1.2}>
+          {t('plan.wizard.communityFootnote')}
+        </Text>
+      </Animated.View>
     </View>
   );
 }
@@ -216,22 +234,28 @@ const styles = StyleSheet.create({
   },
   joinButton: {
     width: '100%',
-    height: 56,
-    borderRadius: 28,
+    height: 60,
+    borderRadius: 30,
+    marginTop: COMPACT ? 20 : 28,
     backgroundColor: '#25D366',
+    shadowColor: '#13B050',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+    elevation: 6,
+  },
+  joinGradient: {
+    flex: 1,
+    borderRadius: 30,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    marginTop: COMPACT ? 20 : 28,
-  },
-  joinPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.98 }],
+    paddingHorizontal: 20,
   },
   joinLabel: {
     fontFamily: typography.fonts.bold,
-    fontSize: 17,
+    fontSize: 18,
     color: '#FFFFFF',
   },
   footnote: {
